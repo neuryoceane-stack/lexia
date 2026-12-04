@@ -84,7 +84,7 @@ const rows = [
   { terme: "покупать", definition: "acheter (perf. : купить)", type: "" },
   { terme: "одеваться", definition: "s'habiller (perf. : одеться)", type: "" },
   { terme: "надевать", definition: "mettre un vêtement (perf. : надеть)", type: "" },
-  { terme: "снимать", definition: "retirer un vêtement, ou louer un logement (perf. : снять)", type: "" },
+  { terme: "снимать", definition: "retirer un vêtement, louer un logement, ou filmer (perf. : снять)", type: "" },
   { terme: "ложиться", definition: "se coucher (perf. : лечь)", type: "" },
   { terme: "вставать", definition: "se lever (perf. : встать)", type: "" },
   { terme: "садиться", definition: "s'asseoir (perf. : сесть) ; pour un avion, le même verbe veut dire atterrir", type: "" },
