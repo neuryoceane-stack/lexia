@@ -6,6 +6,7 @@ import {
   stripLeadingTermColonTranslation,
 } from "@/lib/parse-claude-translation";
 import { CLAUDE_MODEL } from "@/lib/ai-model";
+import { readAnthropicTokenUsage, withAiUsage } from "@/lib/ai-usage";
 
 /**
  * POST /api/translate
@@ -56,16 +57,23 @@ Réponds UNIQUEMENT en JSON valide sans markdown :
     try {
       const Anthropic = (await import("@anthropic-ai/sdk")).default;
       const anthropic = new Anthropic({ apiKey: anthropicKey });
-      const response = await anthropic.messages.create({
+      const response = await withAiUsage({
+        userId: user.id,
+        feature: "translate",
         model: CLAUDE_MODEL,
-        max_tokens: 200,
-        system: CLAUDE_SYSTEM,
-        messages: [
-          {
-            role: "user",
-            content: `Traduis ce mot du ${sourceLang} vers le ${targetLang}.\nMot: ${text}`,
-          },
-        ],
+        readUsage: readAnthropicTokenUsage,
+        call: () =>
+          anthropic.messages.create({
+            model: CLAUDE_MODEL,
+            max_tokens: 200,
+            system: CLAUDE_SYSTEM,
+            messages: [
+              {
+                role: "user",
+                content: `Traduis ce mot du ${sourceLang} vers le ${targetLang}.\nMot: ${text}`,
+              },
+            ],
+          }),
       });
       const textContent = response.content.find((c) => c.type === "text");
       const raw = textContent?.type === "text" ? textContent.text.trim() : "";

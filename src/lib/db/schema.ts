@@ -625,6 +625,61 @@ export const emailEvents = sqliteTable(
 
 export type EmailEventType = (typeof emailEvents.$inferSelect)["type"];
 
+/**
+ * Coût des appels IA (Claude, et le repli gpt-4o).
+ * Aucun texte d'élève : seulement le modèle, les tokens et un coût estimé.
+ * Le SQL est dans src/lib/usage-events-sql.ts : Océane le lance, sans drizzle-kit push.
+ */
+export const aiUsageEvents = sqliteTable(
+  "ai_usage_events",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    feature: text("feature", {
+      enum: ["ocr_photo", "ocr_pdf", "translate", "segment", "other"],
+    }).notNull(),
+    model: text("model").notNull(),
+    inputTokens: integer("input_tokens"),
+    outputTokens: integer("output_tokens"),
+    estimatedCostMicroUsd: integer("estimated_cost_micro_usd"),
+    status: text("status", { enum: ["ok", "error"] }).notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index("ai_usage_events_created_at_idx").on(table.createdAt),
+    index("ai_usage_events_user_created_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+/**
+ * Événements produit qui ne se déduisent pas des tables métier.
+ * `props` est un JSON court (500 caractères au plus), sans contenu d'élève.
+ * Le SQL est dans src/lib/usage-events-sql.ts : Océane le lance, sans drizzle-kit push.
+ */
+export const productEvents = sqliteTable(
+  "product_events",
+  {
+    id: text("id").primaryKey().$defaultFn(() => crypto.randomUUID()),
+    userId: text("user_id").references(() => users.id, { onDelete: "set null" }),
+    name: text("name").notNull(),
+    props: text("props"),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [
+    index("product_events_name_created_idx").on(table.name, table.createdAt),
+    index("product_events_user_created_idx").on(table.userId, table.createdAt),
+  ],
+);
+
+export type AiUsageFeature = (typeof aiUsageEvents.$inferSelect)["feature"];
+export type AiUsageStatus = (typeof aiUsageEvents.$inferSelect)["status"];
+export type AiUsageEvent = typeof aiUsageEvents.$inferSelect;
+export type ProductEvent = typeof productEvents.$inferSelect;
+
 export type MemoTip = typeof memoTips.$inferSelect;
 
 export type User = typeof users.$inferSelect;
