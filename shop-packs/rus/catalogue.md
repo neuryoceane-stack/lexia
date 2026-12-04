@@ -23,7 +23,7 @@ Série de 16 packs, mêmes thèmes et même ordre que l'italien. Niveau : A2 →
 
 Chaque pack : 65 mots du thème, 15 verbes ou locutions verbales, 20 expressions. Le terme est en cyrillique, écrit avec « е » (jamais « ё »), sans accent tonique et sans translittération. Les noms portent le genre en fin de définition : `(m.)`, `(f.)` ou `(n.)`. Les verbes sont à l'infinitif imperfectif ; le perfectif est indiqué dans la définition quand il existe. Les verbes pronominaux sont en `-ся`. Les définitions sont en français de France, courtes et précises. Chaque expression est un фразеологизм ou un proverbe courant : le sens donné est le sens figuré, avec le mot à mot entre parenthèses quand il éclaire l'image.
 
-Les faux amis fréquents pour un élève francophone sont signalés dans la définition (`фамилия`, `магазин`, `журнал`, `анкета`, `кабинет`, `резюме`, `реклама`, `карта`, `номер`, `экономия`). On ne signale pas un piège qui n'existe qu'en anglais.
+Les faux amis fréquents pour un élève francophone sont signalés dans la définition (`фамилия`, `магазин`, `журнал`, `анкета`, `кабинет`, `резюме`, `реклама`, `карта`, `номер`, `экономия`, `квартира`, `батарея`, `каникулы`, `цифра`, `акция`, `такса`, `проспект`, `спектакль`, `рецепт`, `команда`). On ne signale pas un piège qui n'existe qu'en anglais.
 
 Vérification : `node shop-packs/rus/check-duplicates.mjs` (aucun terme ni définition identique entre packs), puis `node shop-packs/rus/build-pack-NN.mjs` (100 lignes, 80 mots, 20 expressions).
 
