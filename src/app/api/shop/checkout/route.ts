@@ -14,6 +14,7 @@ import {
 import { SHOP_LOT_PRICE_CENTS } from "@/lib/shop-price";
 import { syncShopLotToStripe } from "@/lib/shop-stripe-sync";
 import { getAppBaseUrl, getStripe } from "@/lib/stripe";
+import { logEvent } from "@/lib/product-events";
 
 export async function POST(req: Request) {
   if (!SHOP_ENABLED) {
@@ -144,6 +145,11 @@ export async function POST(req: Request) {
     metadata,
     success_url: `${base}/app/shop?success=true&packs=${encodeURIComponent(resolved.quote.packIds.join(","))}`,
     cancel_url: `${base}/app/shop?canceled=true`,
+  });
+
+  logEvent("shop_checkout_started", user.id, {
+    packCount: resolved.quote.packIds.length,
+    language: resolved.quote.language,
   });
 
   return NextResponse.json({ url: session.url });

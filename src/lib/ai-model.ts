@@ -1,6 +1,7 @@
 /**
- * Identifiant unique du modèle Anthropic utilisé dans toute l'app (OCR, traduction,
- * synthèse, import). Pour changer de modèle (ex. lors d'une dépréciation par Anthropic),
- * modifier uniquement cette constante.
+ * Identifiant unique du modèle Anthropic utilisé dans toute l'app
+ * (OCR photo, OCR PDF, traduction, segmentation).
+ * Pour changer de modèle, modifier cette constante et le tarif correspondant
+ * dans src/lib/ai-pricing.ts.
  */
 export const CLAUDE_MODEL = "claude-sonnet-4-6";

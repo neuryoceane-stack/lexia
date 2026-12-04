@@ -6,11 +6,13 @@ import {
   applyInvoicePaymentFailed,
   applyStripeSubscription,
   isSubscriptionCheckout,
+  planFromPriceId,
   syncSubscriptionCheckout,
 } from "@/lib/stripe-billing";
 import { logServerError } from "@/lib/server-error-log";
 import { shopCheckoutEventDisposition, type ShopPaymentView } from "@/lib/shop-checkout";
 import { fulfillShopCheckout } from "@/lib/shop-fulfillment";
+import { recordBillingMilestone } from "@/lib/product-events";
 
 export async function POST(req: Request) {
   const body = await req.text();
@@ -73,6 +75,13 @@ export async function POST(req: Request) {
           eventCreated: event.created,
           subscription: event.data.object,
         });
+        await recordBillingMilestone({
+          userId: event.data.object.metadata?.userId ?? null,
+          eventType: event.type,
+          status: event.data.object.status,
+          previousStatus: previousSubscriptionStatus(event),
+          plan: billingPlanOf(event.data.object),
+        });
         break;
       case "invoice.payment_failed":
         await applyInvoicePaymentFailed({
@@ -96,6 +105,23 @@ export async function POST(req: Request) {
   }
 
   return NextResponse.json({ received: true });
+}
+
+function previousSubscriptionStatus(event: Stripe.Event): string | null {
+  if (event.type !== "customer.subscription.updated") return null;
+  const status = event.data.previous_attributes?.status;
+  return typeof status === "string" ? status : null;
+}
+
+function billingPlanOf(subscription: Stripe.Subscription): "monthly" | "annual" | null {
+  const priceId = subscription.items?.data?.[0]?.price?.id;
+  if (priceId) {
+    const fromPrice = planFromPriceId(priceId);
+    if (fromPrice) return fromPrice;
+  }
+  const meta = subscription.metadata?.plan;
+  if (meta === "monthly" || meta === "annual") return meta;
+  return null;
 }
 
 function toShopPaymentView(session: Stripe.Checkout.Session): ShopPaymentView {
