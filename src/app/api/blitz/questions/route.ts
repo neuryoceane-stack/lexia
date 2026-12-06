@@ -7,6 +7,11 @@ import {
   visibleClassListIdsForStudent,
 } from "@/lib/class-list-access";
 import { filterReadableWordsForFreemiumRevision } from "@/lib/student-entitlement";
+import {
+  detectLanguage,
+  detectListLanguages,
+  KNOWN_LANGUAGE_CODES,
+} from "@/lib/language";
 
 const BLITZ_MINIMUM_WORDS = 8;
 const BLITZ_MAX_WORDS = 40;
@@ -14,6 +19,7 @@ const CHOICE_COUNT = 3;
 
 type StudentWord = {
   id: string;
+  listId: string;
   term: string;
   definition: string;
 };
@@ -32,28 +38,117 @@ function shuffleInPlace<T>(items: T[]): void {
   }
 }
 
-function buildWrongDefinitions(
+function distinctWrongDefinitions(
+  candidates: StudentWord[],
   correctDefinition: string,
-  pool: StudentWord[],
-  excludeWordId: string,
-): string[] | null {
-  const distinct = [
-    ...new Set(
-      pool
-        .filter((w) => w.id !== excludeWordId)
-        .map((w) => w.definition)
-        .filter((definition) => definition !== correctDefinition),
-    ),
-  ];
-  if (distinct.length < CHOICE_COUNT - 1) {
-    return null;
+  exclude: Set<string>,
+): string[] {
+  const distinct: string[] = [];
+  for (const candidate of candidates) {
+    const definition = candidate.definition;
+    if (definition === correctDefinition) continue;
+    if (exclude.has(definition)) continue;
+    exclude.add(definition);
+    distinct.push(definition);
   }
-  shuffleInPlace(distinct);
-  return distinct.slice(0, CHOICE_COUNT - 1);
+  return distinct;
 }
 
-function buildQuestion(word: StudentWord, allWords: StudentWord[]): BlitzQuestion | null {
-  const wrong = buildWrongDefinitions(word.definition, allWords, word.id);
+function buildDefinitionLangByListId(
+  allWords: StudentWord[],
+): Map<string, string> {
+  const wordsByList = new Map<string, StudentWord[]>();
+  for (const word of allWords) {
+    const listWords = wordsByList.get(word.listId) ?? [];
+    listWords.push(word);
+    wordsByList.set(word.listId, listWords);
+  }
+
+  const definitionLangByListId = new Map<string, string>();
+  for (const [listId, listWords] of wordsByList) {
+    const detected = detectListLanguages(
+      listWords.map((w) => w.term),
+      listWords.map((w) => w.definition),
+    );
+    let defLang =
+      detected.defLang &&
+      detected.defLang !== "und" &&
+      KNOWN_LANGUAGE_CODES.has(detected.defLang)
+        ? detected.defLang
+        : "";
+
+    if (!defLang) {
+      for (const listWord of listWords) {
+        const fromDefinition = detectLanguage(listWord.definition);
+        if (fromDefinition && KNOWN_LANGUAGE_CODES.has(fromDefinition)) {
+          defLang = fromDefinition;
+          break;
+        }
+      }
+    }
+
+    if (defLang) {
+      definitionLangByListId.set(listId, defLang);
+    }
+  }
+
+  return definitionLangByListId;
+}
+
+function buildWrongDefinitions(
+  word: StudentWord,
+  allWords: StudentWord[],
+  definitionLangByListId: Map<string, string>,
+): string[] | null {
+  const correctDefinition = word.definition;
+  const questionDefLang = definitionLangByListId.get(word.listId) ?? "";
+
+  const sameListWords = allWords.filter(
+    (candidate) => candidate.id !== word.id && candidate.listId === word.listId,
+  );
+  const sameLangOtherListWords = allWords.filter((candidate) => {
+    if (candidate.id === word.id || candidate.listId === word.listId) {
+      return false;
+    }
+    if (!questionDefLang) {
+      return false;
+    }
+    return definitionLangByListId.get(candidate.listId) === questionDefLang;
+  });
+
+  shuffleInPlace(sameLangOtherListWords);
+
+  const used = new Set<string>();
+  const wrong: string[] = [];
+  const sameListPool = distinctWrongDefinitions(
+    sameListWords,
+    correctDefinition,
+    used,
+  );
+  shuffleInPlace(sameListPool);
+  wrong.push(...sameListPool.slice(0, CHOICE_COUNT - 1));
+
+  if (wrong.length < CHOICE_COUNT - 1) {
+    const otherListPool = distinctWrongDefinitions(
+      sameLangOtherListWords,
+      correctDefinition,
+      used,
+    );
+    wrong.push(...otherListPool.slice(0, CHOICE_COUNT - 1 - wrong.length));
+  }
+
+  if (wrong.length < CHOICE_COUNT - 1) {
+    return null;
+  }
+  return wrong.slice(0, CHOICE_COUNT - 1);
+}
+
+function buildQuestion(
+  word: StudentWord,
+  allWords: StudentWord[],
+  definitionLangByListId: Map<string, string>,
+): BlitzQuestion | null {
+  const wrong = buildWrongDefinitions(word, allWords, definitionLangByListId);
   if (!wrong) {
     return null;
   }
@@ -125,6 +220,7 @@ export async function GET() {
   const allUserWordsRaw = await db
     .select({
       id: words.id,
+      listId: words.listId,
       term: words.term,
       definition: words.definition,
       ownerUserId: wordFamilies.userId,
@@ -150,9 +246,12 @@ export async function GET() {
 
   const studentWords: StudentWord[] = allUserWords.map((w) => ({
     id: w.id,
+    listId: w.listId,
     term: w.term,
     definition: w.definition,
   }));
+
+  const definitionLangByListId = buildDefinitionLangByListId(studentWords);
 
   const allRevs = await db
     .select({
@@ -179,7 +278,7 @@ export async function GET() {
 
   const questions: BlitzQuestion[] = [];
   for (const word of selectedWords) {
-    const question = buildQuestion(word, studentWords);
+    const question = buildQuestion(word, studentWords, definitionLangByListId);
     if (question) {
       questions.push(question);
     }
