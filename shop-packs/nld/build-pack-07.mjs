@@ -106,7 +106,7 @@ const rows = [
   { terme: "iets onder het tapijt vegen", definition: "cacher un problème embarrassant", type: "expression" },
   { terme: "het geld door de ramen gooien", definition: "dépenser sans compter", type: "expression" },
   { terme: "met de pet rond gaan", definition: "partager les frais entre les participants", type: "expression" },
-  { terme: "het huishouden op een draadje houden", definition: "à peine joindre les deux bouts à la maison (litt. tenir le ménage sur un fil)", type: "expression" },
+  { terme: "het huis aan kant zetten", definition: "ranger et nettoyer la maison (litt. mettre la maison en ordre)", type: "expression" },
   { terme: "van huis en haard gerukt zijn", definition: "être arraché à son foyer et à ses repères", type: "expression" },
   { terme: "vol als een ei", definition: "être repu, plein à craquer", type: "expression" },
   { terme: "over de schreef gaan", definition: "aller trop loin, dépasser les bornes", type: "expression" },

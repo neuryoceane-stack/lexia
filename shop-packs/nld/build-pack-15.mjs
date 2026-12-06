@@ -95,10 +95,10 @@ const rows = [
   { terme: "opkomen", definition: "se lever, pour le soleil ou la lune ; verbe séparable : op + komen", type: "" },
   // —— 20 expressions ——
   { terme: "de mist in gaan", definition: "se tromper du tout au tout (litt. aller dans le brouillard)", type: "expression" },
-  { terme: "een vis uit het water", definition: "ne pas être à sa place (litt. un poisson hors de l'eau)", type: "expression" },
+  { terme: "als een vis op het droge", definition: "être mal à l'aise, hors de son élément (litt. comme un poisson sur le sec)", type: "expression" },
   { terme: "als de kat van huis is, dansen de muizen op tafel", definition: "quand le chat est parti, les souris dansent sur la table", type: "expression" },
   { terme: "van een mug een olifant maken", definition: "grossir un détail (litt. faire un éléphant d'un moustique)", type: "expression" },
-  { terme: "de natuur zijn loop laten gaan", definition: "laisser les choses suivre leur cours naturel", type: "expression" },
+  { terme: "de boel op zijn beloop laten", definition: "laisser les choses suivre leur cours sans intervenir", type: "expression" },
   { terme: "een blaffende hond bijt niet", definition: "qui beaucoup menace, peu frappe", type: "expression" },
   { terme: "beter een vogel in de hand dan tien in de lucht", definition: "mieux vaut un oiseau dans la main que dix dans le ciel", type: "expression" },
   { terme: "met de mond vol tanden staan", definition: "rester sans voix, ne pas savoir quoi répondre (litt. se tenir la bouche pleine de dents)", type: "expression" },
