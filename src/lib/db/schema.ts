@@ -88,6 +88,10 @@ export const words = sqliteTable("words", {
   definition: text("definition").notNull(),
   rank: integer("rank").notNull().default(0),
   isExpression: integer("is_expression", { mode: "boolean" }).default(false),
+  /** Anciennes colonnes SM-2 conservées pour correspondre à la base de production (ne pas supprimer). */
+  easeFactor: real("ease_factor").default(2.5),
+  interval: integer("interval").default(1),
+  repetitions: integer("repetitions").default(0),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),
@@ -137,6 +141,25 @@ export const revisionSessions = sqliteTable("revision_sessions", {
     .notNull()
     .$defaultFn(() => new Date()),
 });
+
+/** Résultat d'une session mode Blitz (QCM chronométré). */
+export const blitzRuns = sqliteTable(
+  "blitz_runs",
+  {
+    id: text("id").primaryKey(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => users.id, { onDelete: "cascade" }),
+    score: integer("score").notNull(),
+    correctCount: integer("correct_count").notNull(),
+    wrongCount: integer("wrong_count").notNull(),
+    maxCombo: integer("max_combo").notNull(),
+    createdAt: integer("created_at", { mode: "timestamp" })
+      .notNull()
+      .$defaultFn(() => new Date()),
+  },
+  (table) => [index("blitz_runs_user_id_idx").on(table.userId)],
+);
 
 export const gardenProgress = sqliteTable("garden_progress", {
   userId: text("user_id")
@@ -694,6 +717,8 @@ export type List = typeof lists.$inferSelect;
 export type Word = typeof words.$inferSelect;
 export type Revision = typeof revisions.$inferSelect;
 export type RevisionSession = typeof revisionSessions.$inferSelect;
+export type BlitzRun = typeof blitzRuns.$inferSelect;
+export type NewBlitzRun = typeof blitzRuns.$inferInsert;
 export type GardenProgress = typeof gardenProgress.$inferSelect;
 export type UserPreferences = typeof userPreferences.$inferSelect;
 export type Feedback = typeof feedbacks.$inferSelect;
