@@ -15,6 +15,10 @@ import {
   X,
 } from "lucide-react";
 import {
+  LanguagePill,
+  languageShort,
+} from "@/app/(app)/app/revision/revision-ui";
+import {
   blitzComboMilestoneForStreak,
   getBlitzAudio,
   readBlitzMusicEnabled,
@@ -22,6 +26,11 @@ import {
   writeBlitzMusicEnabled,
   writeBlitzSoundsEnabled,
 } from "@/lib/blitz-audio";
+
+type BlitzLanguageOption = {
+  code: string;
+  wordCount: number;
+};
 
 const BLITZ_DURATION_SEC = 30;
 const POINTS_PER_CORRECT = 10;
@@ -76,6 +85,11 @@ export function BlitzClient() {
   const [inputLocked, setInputLocked] = useState(false);
   /** Ids des mots déjà tirés depuis l’ouverture de la page (rejouer les exclut). */
   const [posedWordIds, setPosedWordIds] = useState<string[]>([]);
+  const [availableLanguages, setAvailableLanguages] = useState<BlitzLanguageOption[]>(
+    [],
+  );
+  const [selectedLang, setSelectedLang] = useState<string | null>(null);
+  const [questionsLoading, setQuestionsLoading] = useState(false);
   const [soundsEnabled, setSoundsEnabled] = useState(true);
   const [musicEnabled, setMusicEnabled] = useState(false);
   const [audioPrefsLoaded, setAudioPrefsLoaded] = useState(false);
@@ -120,14 +134,18 @@ export function BlitzClient() {
   }, [clearTimer, clearFeedbackTimeout]);
 
   const fetchQuestions = useCallback(
-    async (excludeIds: readonly string[] = []): Promise<ScreenPhase> => {
+    async (
+      lang: string,
+      excludeIds: readonly string[] = [],
+    ): Promise<"ok" | "not_enough_words" | "error"> => {
       setLoadError("");
       try {
-        const query =
-          excludeIds.length > 0
-            ? `?exclude=${encodeURIComponent(excludeIds.join(","))}`
-            : "";
-        const res = await fetch(`/api/blitz/questions${query}`);
+        const params = new URLSearchParams();
+        params.set("lang", lang);
+        if (excludeIds.length > 0) {
+          params.set("exclude", excludeIds.join(","));
+        }
+        const res = await fetch(`/api/blitz/questions?${params.toString()}`);
         if (!res.ok) {
           setLoadError("Impossible de charger les questions. Vérifie ta connexion.");
           return "error";
@@ -149,7 +167,7 @@ export function BlitzClient() {
           }
           return [...merged];
         });
-        return "home";
+        return "ok";
       } catch {
         setLoadError("Impossible de charger les questions. Vérifie ta connexion.");
         return "error";
@@ -158,11 +176,60 @@ export function BlitzClient() {
     [],
   );
 
+  const loadLanguages = useCallback(async (): Promise<ScreenPhase> => {
+    setLoadError("");
+    try {
+      const res = await fetch("/api/blitz/languages");
+      if (!res.ok) {
+        setLoadError("Impossible de charger les langues. Vérifie ta connexion.");
+        return "error";
+      }
+      const data = (await res.json()) as { languages?: BlitzLanguageOption[] };
+      const languages = data.languages ?? [];
+      setAvailableLanguages(languages);
+      if (languages.length === 0) {
+        return "not_enough_words";
+      }
+      return "home";
+    } catch {
+      setLoadError("Impossible de charger les langues. Vérifie ta connexion.");
+      return "error";
+    }
+  }, []);
+
   const loadInitial = useCallback(async () => {
     setPhase("loading");
-    const next = await fetchQuestions();
-    setPhase(next);
-  }, [fetchQuestions]);
+    setSelectedLang(null);
+    setQuestions([]);
+    const langPhase = await loadLanguages();
+    if (langPhase !== "home") {
+      setPhase(langPhase);
+      return;
+    }
+    setPhase("home");
+  }, [loadLanguages]);
+
+  const selectLanguage = useCallback(
+    async (code: string) => {
+      setSelectedLang(code);
+      setQuestionsLoading(true);
+      const result = await fetchQuestions(code);
+      setQuestionsLoading(false);
+      if (result === "not_enough_words") {
+        setPhase("not_enough_words");
+      } else if (result === "error") {
+        setPhase("error");
+      }
+    },
+    [fetchQuestions],
+  );
+
+  useEffect(() => {
+    if (phase !== "home" || availableLanguages.length !== 1 || selectedLang) {
+      return;
+    }
+    void selectLanguage(availableLanguages[0].code);
+  }, [phase, availableLanguages, selectedLang, selectLanguage]);
 
   useEffect(() => {
     void loadInitial();
@@ -322,15 +389,22 @@ export function BlitzClient() {
     clearTimer();
     clearFeedbackTimeout();
     resetSessionStats();
+    if (!selectedLang) {
+      setPhase("home");
+      return;
+    }
     setPhase("loading");
-    const next = await fetchQuestions(posedWordIds);
-    setPhase(next === "home" ? "home" : next);
+    const result = await fetchQuestions(selectedLang, posedWordIds);
+    setPhase(
+      result === "ok" ? "home" : result === "error" ? "error" : "not_enough_words",
+    );
   }, [
     clearTimer,
     clearFeedbackTimeout,
     resetSessionStats,
     fetchQuestions,
     posedWordIds,
+    selectedLang,
   ]);
 
   const timerProgress =
@@ -418,6 +492,9 @@ export function BlitzClient() {
   }
 
   if (phase === "home") {
+    const multipleLanguages = availableLanguages.length > 1;
+    const canPlay =
+      Boolean(selectedLang) && questions.length > 0 && !questionsLoading;
     return (
       <div className={shellClass}>
         <BackLink href="/app">Retour</BackLink>
@@ -434,8 +511,59 @@ export function BlitzClient() {
           <p className="mt-3 max-w-xs text-base font-normal text-muted">
             30 secondes, un maximum de mots !
           </p>
-          <button type="button" onClick={startGame} className={`mt-10 ${primaryButtonClass} text-lg`}>
-            Jouer
+          {multipleLanguages ? (
+            <fieldset className="mt-8 w-full max-w-sm border-0 p-0">
+              <legend className="mb-3 text-sm font-medium text-muted">
+                Choisis une langue
+              </legend>
+              <div className="flex flex-wrap justify-center gap-2">
+                {availableLanguages.map((entry) => {
+                  const active = selectedLang === entry.code;
+                  const short = languageShort(entry.code);
+                  return (
+                    <button
+                      key={entry.code}
+                      type="button"
+                      onClick={() => void selectLanguage(entry.code)}
+                      disabled={questionsLoading && !active}
+                      aria-pressed={active}
+                      aria-label={short}
+                      className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-lg p-1 transition disabled:opacity-60"
+                    >
+                      {active ? (
+                        <span className="inline-flex h-7 items-center rounded-lg border-[1.5px] border-ink bg-mark px-2 text-[11px] font-medium tracking-wide text-ink">
+                          {short}
+                        </span>
+                      ) : (
+                        <LanguagePill code={short} />
+                      )}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ) : selectedLang ? (
+            <div className="mt-8 flex items-center gap-2 text-sm font-normal text-muted">
+              <span>Langue</span>
+              <LanguagePill code={languageShort(selectedLang)} />
+            </div>
+          ) : questionsLoading ? (
+            <p className="mt-8 text-sm font-medium text-muted">Chargement des mots…</p>
+          ) : null}
+          <button
+            type="button"
+            onClick={startGame}
+            disabled={!canPlay}
+            className={`mt-10 ${primaryButtonClass} text-lg disabled:cursor-not-allowed disabled:opacity-50`}
+          >
+            {questionsLoading ? (
+              <>
+                <Loader2 className="h-5 w-5 animate-spin" aria-hidden />
+                Préparation…
+              </>
+            ) : (
+              "Jouer"
+            )}
           </button>
         </div>
       </div>
