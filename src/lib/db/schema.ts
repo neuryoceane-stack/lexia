@@ -88,6 +88,10 @@ export const words = sqliteTable("words", {
   definition: text("definition").notNull(),
   rank: integer("rank").notNull().default(0),
   isExpression: integer("is_expression", { mode: "boolean" }).default(false),
+  /** Anciennes colonnes SM-2 conservées pour correspondre à la base de production (ne pas supprimer). */
+  easeFactor: real("ease_factor").default(2.5),
+  interval: integer("interval").default(1),
+  repetitions: integer("repetitions").default(0),
   createdAt: integer("created_at", { mode: "timestamp" })
     .notNull()
     .$defaultFn(() => new Date()),
