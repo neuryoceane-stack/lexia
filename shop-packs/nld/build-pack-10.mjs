@@ -103,7 +103,7 @@ const rows = [
   { terme: "er een film van maken", definition: "en faire tout un drame, exagérer (litt. en faire un film)", type: "expression" },
   { terme: "een werk van lange adem", definition: "travail qui n'en finit jamais (litt. une œuvre de longue haleine)", type: "expression" },
   { terme: "de bloemetjes buiten zetten", definition: "faire la fête sans retenue (litt. mettre les fleurettes dehors)", type: "expression" },
-  { terme: "niet voor niets geverfd", definition: "en aucun cas, même pas en peinture", type: "expression" },
+  { terme: "voor geen geld ter wereld", definition: "ne le faire pour rien au monde, quelle que soit la récompense", type: "expression" },
   { terme: "het boegbeeld zijn", definition: "être la vedette d'un événement (litt. être la figure de proue)", type: "expression" },
   { terme: "de geschiedenis ingaan", definition: "rester dans les mémoires, entrer dans l'histoire", type: "expression" },
   { terme: "met de hakken over het slot gaan", definition: "réussir au dernier moment (litt. passer la ligne talons en avant)", type: "expression" },
@@ -111,9 +111,9 @@ const rows = [
   { terme: "achter de schermen", definition: "en coulisses, en secret", type: "expression" },
   { terme: "tussen de regels lezen", definition: "lire entre les lignes, comprendre le sous-entendu", type: "expression" },
   { terme: "een bladzijde omslaan", definition: "tourner la page, passer à autre chose", type: "expression" },
-  { terme: "over je grens gaan", definition: "se ridiculiser en public", type: "expression" },
+  { terme: "over je grens gaan", definition: "dépasser ses limites, aller trop loin (litt. franchir sa frontière)", type: "expression" },
   { terme: "over smaak valt niet te twisten", definition: "des goûts et des couleurs, on ne discute pas", type: "expression" },
-  { terme: "altijd op dezelfde snaar trappen", definition: "revenir sans cesse sur le même sujet (litt. toujours marcher sur la même corde)", type: "expression" },
+  { terme: "altijd op dezelfde snaar zagen", definition: "revenir sans cesse sur le même sujet (litt. toujours gratter sur la même corde)", type: "expression" },
 ];
 
 function validate(data) {

@@ -95,7 +95,7 @@ const rows = [
   { terme: "kapotgaan", definition: "tomber en panne ; verbe séparable : kapot + gaan", type: "" },
   // —— 20 expressions ——
   { terme: "een schroefje los hebben", definition: "être un peu fou (litt. avoir une vis desserrée)", type: "expression" },
-  { terme: "het licht gaat branden", definition: "avoir soudain une idée claire (litt. la lumière s'allume)", type: "expression" },
+  { terme: "er gaat een lichtje branden", definition: "avoir soudain une idée claire (litt. une petite lumière s'allume)", type: "expression" },
   { terme: "de batterijen opladen", definition: "se reposer pour reprendre des forces (litt. recharger les batteries)", type: "expression" },
   { terme: "als een zwitsers uurwerk lopen", definition: "marcher parfaitement, sans accroc (litt. fonctionner comme une horloge suisse)", type: "expression" },
   { terme: "door vallen en opstaan leren", definition: "apprendre par essais et erreurs", type: "expression" },
@@ -107,12 +107,12 @@ const rows = [
   { terme: "op de proef stellen", definition: "mettre à l'épreuve", type: "expression" },
   { terme: "niets gaat verloren, alles verandert van vorm", definition: "rien ne se perd, tout se transforme (formule de Lavoisier)", type: "expression" },
   { terme: "lichtjaren ver verwijderd zijn", definition: "être très loin de quelque chose (litt. être à des années-lumière)", type: "expression" },
-  { terme: "een machine zijn", definition: "être infatigable et très efficace (litt. être une machine)", type: "expression" },
-  { terme: "geen raketwetenschap zijn", definition: "ne pas être bien compliqué (litt. ce n'est pas de la fuséologie)", type: "expression" },
+  { terme: "een machine zijn", definition: "être d'une efficacité et d'une endurance remarquables (litt. être une machine)", type: "expression" },
+  { terme: "geen raketwetenschap zijn", definition: "ne rien avoir de bien compliqué (litt. ce n'est pas de la fuséologie)", type: "expression" },
   { terme: "een nulletje zijn", definition: "ne compter pour rien (litt. être un petit zéro)", type: "expression" },
-  { terme: "het in koekjesbakken uitleggen", definition: "expliquer très simplement (litt. l'expliquer en biscuits)", type: "expression" },
+  { terme: "in koekjesbakken uitleggen", definition: "expliquer avec une simplicité extrême (litt. l'expliquer comme à des enfants)", type: "expression" },
   { terme: "uit de oude doos komen", definition: "être complètement dépassé technologiquement", type: "expression" },
-  { terme: "met de tijd meegaan", definition: "être à jour, suivre les évolutions", type: "expression" },
+  { terme: "met de tijd meegaan", definition: "évoluer avec son époque, ne pas rester dépassé (litt. suivre le rythme du temps)", type: "expression" },
   { terme: "de stekker eruit trekken", definition: "couper net, interrompre brusquement (litt. tirer la fiche)", type: "expression" },
 ];
 
