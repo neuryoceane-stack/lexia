@@ -53,8 +53,10 @@ describe("buildFunnelSteps", () => {
     assert.equal(steps[1]?.percentFromPrevious, 40);
     assert.equal(steps[1]?.percentFromSignup, 40);
     assert.equal(steps[2]?.percentFromPrevious, 50);
+    assert.equal(steps[3]?.percentFromPrevious, null);
     assert.equal(steps[3]?.percentFromSignup, 10);
-    assert.equal(steps[5]?.percentFromPrevious, 40);
+    assert.equal(steps[4]?.percentFromPrevious, null);
+    assert.equal(steps[5]?.percentFromPrevious, null);
     assert.equal(steps[5]?.percentFromSignup, 2);
   });
 });

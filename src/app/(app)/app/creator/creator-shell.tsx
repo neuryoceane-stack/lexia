@@ -2,7 +2,7 @@ import { AnnouncementsSection } from "./announcements-section";
 import { ChurnSection } from "./churn-section";
 import { CreatorNav } from "./creator-nav";
 import { CreatorShopTab } from "./creator-shop-tab";
-import { EmptySection } from "./empty-section";
+import { FunnelSection } from "./funnel-section";
 import { FeedbacksSection } from "./feedbacks-section";
 import { FinanceSection } from "./finance-section";
 import { OverviewSection } from "./overview-section";
@@ -27,7 +27,7 @@ export function CreatorShell({
         <CreatorNav section={section} />
         <div className="min-w-0">
           {section === "overview" && <OverviewSection />}
-          {section === "funnel" && <EmptySection id="funnel" />}
+          {section === "funnel" && <FunnelSection />}
           {section === "students" && <StudentsSection onglet={onglet} />}
           {section === "pilot" && <PilotSection />}
           {section === "health" && <FeedbacksSection />}

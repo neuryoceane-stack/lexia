@@ -21,11 +21,17 @@ export const FUNNEL_STEP_META = [
 
 export type FunnelStepId = (typeof FUNNEL_STEP_META)[number]["id"];
 
+/** Étapes où le taux « depuis l'étape précédente » a du sens (suite linéaire). */
+export const FUNNEL_SEQUENTIAL_STEP_IDS: ReadonlySet<FunnelStepId> = new Set([
+  "first_list",
+  "first_revision",
+]);
+
 export type FunnelStep = {
   id: FunnelStepId;
   label: string;
   count: number;
-  /** null pour l'étape « Inscrits » ou si l'étape précédente compte 0 élève. */
+  /** null sauf « Première liste » et « Première révision » (suite linéaire). */
   percentFromPrevious: number | null;
   /** null si la cohorte est vide. */
   percentFromSignup: number | null;
@@ -98,12 +104,15 @@ export function buildFunnelSteps(counts: FunnelRawCounts): FunnelStep[] {
   return FUNNEL_STEP_META.map((meta, index) => {
     const count = sanitizeCount(ordered[index] ?? 0);
     const previous = index > 0 ? sanitizeCount(ordered[index - 1] ?? 0) : null;
+    const percentFromPrevious =
+      FUNNEL_SEQUENTIAL_STEP_IDS.has(meta.id) && previous != null
+        ? sharePercent(count, previous)
+        : null;
     return {
       id: meta.id,
       label: meta.label,
       count,
-      percentFromPrevious:
-        index === 0 || previous == null ? null : sharePercent(count, previous),
+      percentFromPrevious,
       percentFromSignup: sharePercent(count, counts.enrolled),
     };
   });
