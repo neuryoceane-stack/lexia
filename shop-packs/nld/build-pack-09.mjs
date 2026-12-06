@@ -107,12 +107,12 @@ const rows = [
   { terme: "op de proef stellen", definition: "mettre à l'épreuve", type: "expression" },
   { terme: "niets gaat verloren, alles verandert van vorm", definition: "rien ne se perd, tout se transforme (formule de Lavoisier)", type: "expression" },
   { terme: "lichtjaren ver verwijderd zijn", definition: "être très loin de quelque chose (litt. être à des années-lumière)", type: "expression" },
-  { terme: "een machine zijn", definition: "être d'une efficacité et d'une endurance remarquables (litt. être une machine)", type: "expression" },
-  { terme: "geen raketwetenschap zijn", definition: "ne rien avoir de bien compliqué (litt. ce n'est pas de la fuséologie)", type: "expression" },
+  { terme: "op alle cilinders draaien", definition: "fonctionner à plein régime, être très efficace (litt. tourner sur tous les cylindres)", type: "expression" },
+  { terme: "geen hogere wiskunde", definition: "rien de bien compliqué (litt. pas de mathématiques supérieures)", type: "expression" },
   { terme: "een nulletje zijn", definition: "ne compter pour rien (litt. être un petit zéro)", type: "expression" },
   { terme: "in koekjesbakken uitleggen", definition: "expliquer avec une simplicité extrême (litt. l'expliquer comme à des enfants)", type: "expression" },
   { terme: "uit de oude doos komen", definition: "être complètement dépassé technologiquement", type: "expression" },
-  { terme: "met de tijd meegaan", definition: "évoluer avec son époque, ne pas rester dépassé (litt. suivre le rythme du temps)", type: "expression" },
+  { terme: "bij de tijd zijn", definition: "être à la page, ne pas rester dépassé", type: "expression" },
   { terme: "de stekker eruit trekken", definition: "couper net, interrompre brusquement (litt. tirer la fiche)", type: "expression" },
 ];
 
