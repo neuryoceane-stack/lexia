@@ -1,20 +1,9 @@
-"use client";
-
-import { useState } from "react";
+import Link from "next/link";
+import { FUNNEL_TABS, creatorHref, type FunnelTabId } from "./creator-sections";
 import { FunnelAiCostsTab } from "./funnel-ai-costs-tab";
 import { FunnelEntonnoirTab } from "./funnel-entonnoir-tab";
 
-const FUNNEL_TABS = [
-  { id: "entonnoir", label: "Entonnoir" },
-  { id: "couts", label: "Coûts de l'IA" },
-] as const;
-
-type FunnelTabId = (typeof FUNNEL_TABS)[number]["id"];
-
-/** Routage URL ?onglet=… à l'étape 5. */
-export function FunnelSection() {
-  const [tab, setTab] = useState<FunnelTabId>("entonnoir");
-
+export function FunnelSection({ onglet }: { onglet: FunnelTabId }) {
   return (
     <div>
       <h2 className="sr-only">Entonnoir et coûts</h2>
@@ -23,31 +12,30 @@ export function FunnelSection() {
         role="tablist"
         aria-label="Entonnoir et coûts de l'IA"
       >
-        {FUNNEL_TABS.map((item) => {
-          const active = tab === item.id;
+        {FUNNEL_TABS.map((tab) => {
+          const active = tab.id === onglet;
           return (
-            <button
-              key={item.id}
-              type="button"
+            <Link
+              key={tab.id}
+              href={creatorHref("funnel", tab.id)}
               role="tab"
               aria-selected={active}
-              onClick={() => setTab(item.id)}
-              className="inline-flex h-11 shrink-0 items-center outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
+              className="inline-flex h-11 shrink-0 items-center no-underline outline-none focus-visible:ring-2 focus-visible:ring-ink focus-visible:ring-offset-2"
             >
               <span
                 className={
                   active ? "marker font-medium" : "whitespace-nowrap px-[7px] text-muted"
                 }
               >
-                {item.label}
+                {tab.label}
               </span>
-            </button>
+            </Link>
           );
         })}
       </div>
 
-      {tab === "entonnoir" ? <FunnelEntonnoirTab /> : null}
-      {tab === "couts" ? <FunnelAiCostsTab /> : null}
+      {onglet === "entonnoir" ? <FunnelEntonnoirTab /> : null}
+      {onglet === "couts" ? <FunnelAiCostsTab /> : null}
     </div>
   );
 }

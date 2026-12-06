@@ -9,14 +9,16 @@ import { OverviewSection } from "./overview-section";
 import { PilotSection } from "./pilot-section";
 import { PromoSection } from "./promo-section";
 import { StudentsSection } from "./students-section";
-import type { CreatorSectionId, StudentTabId } from "./creator-sections";
+import type { CreatorSectionId, FunnelTabId, StudentTabId } from "./creator-sections";
 
 export function CreatorShell({
   section,
-  onglet,
+  studentOnglet,
+  funnelOnglet,
 }: {
   section: CreatorSectionId;
-  onglet: StudentTabId;
+  studentOnglet: StudentTabId;
+  funnelOnglet: FunnelTabId;
 }) {
   return (
     <div className="mx-auto w-full max-w-[1104px]">
@@ -27,8 +29,8 @@ export function CreatorShell({
         <CreatorNav section={section} />
         <div className="min-w-0">
           {section === "overview" && <OverviewSection />}
-          {section === "funnel" && <FunnelSection />}
-          {section === "students" && <StudentsSection onglet={onglet} />}
+          {section === "funnel" && <FunnelSection onglet={funnelOnglet} />}
+          {section === "students" && <StudentsSection onglet={studentOnglet} />}
           {section === "pilot" && <PilotSection />}
           {section === "health" && <FeedbacksSection />}
           {section === "finance" && <FinanceSection />}

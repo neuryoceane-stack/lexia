@@ -4,6 +4,7 @@ import { CreatorShell } from "./creator-shell";
 import {
   creatorHref,
   parseCreatorSection,
+  parseFunnelTab,
   parseStudentTab,
 } from "./creator-sections";
 
@@ -19,11 +20,20 @@ export default async function CreatorPage({
   const section = parseCreatorSection(params.section);
   if (params.section && params.section !== section) redirect("/app/creator");
 
-  const onglet = parseStudentTab(params.onglet);
-  if (section === "students" && params.onglet && params.onglet !== onglet) {
+  const studentOnglet = parseStudentTab(section === "students" ? params.onglet : undefined);
+  const funnelOnglet = parseFunnelTab(section === "funnel" ? params.onglet : undefined);
+
+  if (section === "students" && params.onglet && params.onglet !== studentOnglet) {
     redirect("/app/creator?section=students");
   }
-  if (section !== "students" && params.onglet) redirect(creatorHref(section));
+  if (section === "funnel" && params.onglet && params.onglet !== funnelOnglet) {
+    redirect("/app/creator?section=funnel");
+  }
+  if (section !== "students" && section !== "funnel" && params.onglet) {
+    redirect(creatorHref(section));
+  }
 
-  return <CreatorShell section={section} onglet={onglet} />;
+  return (
+    <CreatorShell section={section} studentOnglet={studentOnglet} funnelOnglet={funnelOnglet} />
+  );
 }
