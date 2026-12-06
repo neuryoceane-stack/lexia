@@ -82,6 +82,16 @@ const markWellStyle = {
   border: "none",
 } as const;
 
+const BLITZ_VIOLET = "#6C3FC8";
+const BLITZ_GOLD = "#F5A623";
+const BLITZ_CARD_BG = "#F8F7FF";
+
+const blitzWellStyle = {
+  ...iconWellStyle,
+  background: BLITZ_VIOLET,
+  border: "none",
+} as const;
+
 function HandUnderline() {
   return (
     <svg width="78" height="10" viewBox="0 0 78 10" aria-hidden style={{ display: "block", marginTop: 2 }}>
@@ -252,7 +262,7 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
         )}
       </div>
 
-      <div className="grid grid-cols-1 items-stretch gap-4 md:grid-cols-3">
+      <div className="grid grid-cols-1 items-stretch gap-4 sm:grid-cols-2 lg:grid-cols-4">
         <section
           className="flex flex-col"
           style={{
@@ -340,6 +350,67 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
             style={{ fontWeight: 500, fontSize: 16 }}
           >
             Commencer
+            <ArrowRight size={18} strokeWidth={1.8} aria-hidden />
+          </Link>
+        </section>
+
+        <section
+          className="flex flex-col gap-4"
+          style={{
+            background: BLITZ_CARD_BG,
+            border: `1.5px solid ${BLITZ_VIOLET}`,
+            borderRadius: 16,
+            padding: 20,
+          }}
+        >
+          <div className="flex items-center gap-3 md:items-start">
+            <span style={blitzWellStyle}>
+              <Zap size={20} strokeWidth={1.8} color={BLITZ_GOLD} fill={BLITZ_GOLD} aria-hidden />
+            </span>
+            <div className="min-w-0 flex-1">
+              <p
+                className="whitespace-nowrap text-[16px] md:text-[20px]"
+                style={{
+                  fontFamily: "var(--font-sans)",
+                  fontWeight: 500,
+                  color: BLITZ_VIOLET,
+                  lineHeight: 1.15,
+                }}
+              >
+                Blitz
+              </p>
+              <p
+                style={{
+                  marginTop: 4,
+                  fontSize: 14,
+                  fontWeight: 400,
+                  color: "var(--ink)",
+                  fontFamily: "var(--font-sans)",
+                }}
+              >
+                30 secondes, un maximum de mots
+              </p>
+            </div>
+            <Link
+              href="/app/blitz"
+              onClick={() => {
+                if (navigator.vibrate) navigator.vibrate(10);
+              }}
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full px-3.5 text-white no-underline transition-opacity hover:opacity-95 md:hidden"
+              style={{ fontWeight: 500, fontSize: 14, background: BLITZ_VIOLET }}
+            >
+              Jouer
+            </Link>
+          </div>
+          <Link
+            href="/app/blitz"
+            onClick={() => {
+              if (navigator.vibrate) navigator.vibrate(10);
+            }}
+            className="mt-auto hidden h-14 items-center justify-center gap-2 rounded-full px-5 text-white no-underline transition-opacity hover:opacity-95 md:inline-flex"
+            style={{ fontWeight: 500, fontSize: 16, background: BLITZ_VIOLET }}
+          >
+            Jouer
             <ArrowRight size={18} strokeWidth={1.8} aria-hidden />
           </Link>
         </section>
