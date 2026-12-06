@@ -1,4 +1,4 @@
-import { NextResponse } from "next/server";
+import { NextRequest, NextResponse } from "next/server";
 import { getUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { wordFamilies, lists, words, revisions } from "@/lib/db/schema";
@@ -16,12 +16,21 @@ import {
 const BLITZ_MINIMUM_WORDS = 8;
 const BLITZ_MAX_WORDS = 40;
 const CHOICE_COUNT = 3;
+const FRENCH_LANG = "fra";
+const MAX_EXCLUDE_IDS = 200;
 
 type StudentWord = {
   id: string;
   listId: string;
   term: string;
   definition: string;
+};
+
+type ListBlitzDirection = {
+  /** Côté français affiché en question ; null = terme → définition (comportement historique). */
+  frenchSide: "term" | "definition" | null;
+  /** Langue du côté réponse (traduction attendue). */
+  answerLang: string;
 };
 
 type BlitzQuestion = {
@@ -38,25 +47,52 @@ function shuffleInPlace<T>(items: T[]): void {
   }
 }
 
-function distinctWrongDefinitions(
-  candidates: StudentWord[],
-  correctDefinition: string,
-  exclude: Set<string>,
-): string[] {
-  const distinct: string[] = [];
-  for (const candidate of candidates) {
-    const definition = candidate.definition;
-    if (definition === correctDefinition) continue;
-    if (exclude.has(definition)) continue;
-    exclude.add(definition);
-    distinct.push(definition);
-  }
-  return distinct;
+function wordSideText(word: StudentWord, side: "term" | "definition"): string {
+  return side === "term" ? word.term : word.definition;
 }
 
-function buildDefinitionLangByListId(
+function answerSideForList(direction: ListBlitzDirection): "term" | "definition" {
+  if (direction.frenchSide === "definition") return "term";
+  if (direction.frenchSide === "term") return "definition";
+  return "definition";
+}
+
+function parseExcludeIds(raw: string | null): Set<string> {
+  const ids = new Set<string>();
+  if (!raw?.trim()) return ids;
+  for (const part of raw.split(",")) {
+    const id = part.trim();
+    if (!id) continue;
+    ids.add(id);
+    if (ids.size >= MAX_EXCLUDE_IDS) break;
+  }
+  return ids;
+}
+
+function resolveLangForSide(
+  detectedPrimary: string,
+  listWords: StudentWord[],
+  side: "term" | "definition",
+): string {
+  if (
+    detectedPrimary &&
+    detectedPrimary !== "und" &&
+    KNOWN_LANGUAGE_CODES.has(detectedPrimary)
+  ) {
+    return detectedPrimary;
+  }
+  for (const listWord of listWords) {
+    const fromText = detectLanguage(wordSideText(listWord, side));
+    if (fromText && KNOWN_LANGUAGE_CODES.has(fromText)) {
+      return fromText;
+    }
+  }
+  return "";
+}
+
+function buildListBlitzDirections(
   allWords: StudentWord[],
-): Map<string, string> {
+): Map<string, ListBlitzDirection> {
   const wordsByList = new Map<string, StudentWord[]>();
   for (const word of allWords) {
     const listWords = wordsByList.get(word.listId) ?? [];
@@ -64,74 +100,141 @@ function buildDefinitionLangByListId(
     wordsByList.set(word.listId, listWords);
   }
 
-  const definitionLangByListId = new Map<string, string>();
+  const directions = new Map<string, ListBlitzDirection>();
+
   for (const [listId, listWords] of wordsByList) {
     const detected = detectListLanguages(
       listWords.map((w) => w.term),
       listWords.map((w) => w.definition),
     );
-    let defLang =
-      detected.defLang &&
-      detected.defLang !== "und" &&
-      KNOWN_LANGUAGE_CODES.has(detected.defLang)
-        ? detected.defLang
-        : "";
 
-    if (!defLang) {
-      for (const listWord of listWords) {
-        const fromDefinition = detectLanguage(listWord.definition);
-        if (fromDefinition && KNOWN_LANGUAGE_CODES.has(fromDefinition)) {
-          defLang = fromDefinition;
-          break;
-        }
-      }
-    }
+    const termIsFrench = detected.termLang === FRENCH_LANG;
+    const defIsFrench = detected.defLang === FRENCH_LANG;
 
-    if (defLang) {
-      definitionLangByListId.set(listId, defLang);
+    if (termIsFrench && !defIsFrench) {
+      directions.set(listId, {
+        frenchSide: "term",
+        answerLang: resolveLangForSide(
+          detected.defLang,
+          listWords,
+          "definition",
+        ),
+      });
+    } else if (defIsFrench && !termIsFrench) {
+      directions.set(listId, {
+        frenchSide: "definition",
+        answerLang: resolveLangForSide(detected.termLang, listWords, "term"),
+      });
+    } else {
+      directions.set(listId, {
+        frenchSide: null,
+        answerLang: resolveLangForSide(
+          detected.defLang,
+          listWords,
+          "definition",
+        ),
+      });
     }
   }
 
-  return definitionLangByListId;
+  return directions;
 }
 
-function buildWrongDefinitions(
+function getPromptAndAnswer(
   word: StudentWord,
+  direction: ListBlitzDirection,
+): { prompt: string; answer: string; answerSide: "term" | "definition" } {
+  const answerSide = answerSideForList(direction);
+  if (direction.frenchSide === "definition") {
+    return {
+      prompt: word.definition,
+      answer: word.term,
+      answerSide,
+    };
+  }
+  return {
+    prompt: word.term,
+    answer: word.definition,
+    answerSide,
+  };
+}
+
+function distinctWrongAnswers(
+  candidates: StudentWord[],
+  answerTextFor: (candidate: StudentWord) => string,
+  correctAnswer: string,
+  exclude: Set<string>,
+): string[] {
+  const distinct: string[] = [];
+  for (const candidate of candidates) {
+    const text = answerTextFor(candidate);
+    if (text === correctAnswer) continue;
+    if (exclude.has(text)) continue;
+    exclude.add(text);
+    distinct.push(text);
+  }
+  return distinct;
+}
+
+function buildWrongAnswers(
+  word: StudentWord,
+  answerSide: "term" | "definition",
+  correctAnswer: string,
   allWords: StudentWord[],
-  definitionLangByListId: Map<string, string>,
+  listDirections: Map<string, ListBlitzDirection>,
 ): string[] | null {
-  const correctDefinition = word.definition;
-  const questionDefLang = definitionLangByListId.get(word.listId) ?? "";
+  const listDirection = listDirections.get(word.listId) ?? {
+    frenchSide: null,
+    answerLang: "",
+  };
+  const questionAnswerLang = listDirection.answerLang;
+
+  const sameListAnswerText = (candidate: StudentWord) =>
+    wordSideText(candidate, answerSide);
 
   const sameListWords = allWords.filter(
     (candidate) => candidate.id !== word.id && candidate.listId === word.listId,
   );
+
   const sameLangOtherListWords = allWords.filter((candidate) => {
     if (candidate.id === word.id || candidate.listId === word.listId) {
       return false;
     }
-    if (!questionDefLang) {
+    if (!questionAnswerLang) {
       return false;
     }
-    return definitionLangByListId.get(candidate.listId) === questionDefLang;
+    const otherDirection = listDirections.get(candidate.listId);
+    if (!otherDirection?.answerLang) {
+      return false;
+    }
+    return otherDirection.answerLang === questionAnswerLang;
   });
 
   shuffleInPlace(sameLangOtherListWords);
 
   const used = new Set<string>();
   const wrong: string[] = [];
-  const sameListPool = distinctWrongDefinitions(
+  const sameListPool = distinctWrongAnswers(
     sameListWords,
-    correctDefinition,
+    sameListAnswerText,
+    correctAnswer,
     used,
   );
   shuffleInPlace(sameListPool);
   wrong.push(...sameListPool.slice(0, CHOICE_COUNT - 1));
 
   if (wrong.length < CHOICE_COUNT - 1) {
-    const otherListPool = distinctWrongDefinitions(
+    const otherListAnswerText = (candidate: StudentWord) => {
+      const dir = listDirections.get(candidate.listId) ?? {
+        frenchSide: null,
+        answerLang: "",
+      };
+      return wordSideText(candidate, answerSideForList(dir));
+    };
+    const otherListPool = distinctWrongAnswers(
       sameLangOtherListWords,
-      correctDefinition,
+      otherListAnswerText,
+      correctAnswer,
       used,
     );
     wrong.push(...otherListPool.slice(0, CHOICE_COUNT - 1 - wrong.length));
@@ -146,21 +249,32 @@ function buildWrongDefinitions(
 function buildQuestion(
   word: StudentWord,
   allWords: StudentWord[],
-  definitionLangByListId: Map<string, string>,
+  listDirections: Map<string, ListBlitzDirection>,
 ): BlitzQuestion | null {
-  const wrong = buildWrongDefinitions(word, allWords, definitionLangByListId);
+  const direction = listDirections.get(word.listId) ?? {
+    frenchSide: null,
+    answerLang: "",
+  };
+  const { prompt, answer, answerSide } = getPromptAndAnswer(word, direction);
+  const wrong = buildWrongAnswers(
+    word,
+    answerSide,
+    answer,
+    allWords,
+    listDirections,
+  );
   if (!wrong) {
     return null;
   }
-  const choices = [word.definition, ...wrong];
+  const choices = [answer, ...wrong];
   shuffleInPlace(choices);
-  const correctIndex = choices.indexOf(word.definition);
+  const correctIndex = choices.indexOf(answer);
   if (correctIndex === -1) {
     return null;
   }
   return {
     wordId: word.id,
-    prompt: word.term,
+    prompt,
     choices,
     correctIndex,
   };
@@ -170,21 +284,25 @@ function selectWordsForBlitz(
   allWords: StudentWord[],
   latestNextReviewAt: Map<string, Date>,
   now: Date,
+  excludeIds: Set<string>,
 ): StudentWord[] {
-  const dueWords = allWords
-    .filter((w) => {
-      const nextReviewAt = latestNextReviewAt.get(w.id);
-      if (!nextReviewAt) return true;
-      return nextReviewAt <= now;
-    })
-    .sort((a, b) => {
-      const aDate = latestNextReviewAt.get(a.id)?.getTime() ?? 0;
-      const bDate = latestNextReviewAt.get(b.id)?.getTime() ?? 0;
-      return aDate - bDate;
-    });
+  let pool = allWords;
+  if (excludeIds.size > 0) {
+    const filtered = allWords.filter((w) => !excludeIds.has(w.id));
+    if (filtered.length >= BLITZ_MINIMUM_WORDS) {
+      pool = filtered;
+    }
+  }
+
+  const dueWords = pool.filter((w) => {
+    const nextReviewAt = latestNextReviewAt.get(w.id);
+    if (!nextReviewAt) return true;
+    return nextReviewAt <= now;
+  });
+  shuffleInPlace(dueWords);
 
   const dueIds = new Set(dueWords.map((w) => w.id));
-  const fillerPool = allWords.filter((w) => !dueIds.has(w.id));
+  const fillerPool = pool.filter((w) => !dueIds.has(w.id));
   shuffleInPlace(fillerPool);
 
   const selected: StudentWord[] = [];
@@ -201,14 +319,19 @@ function selectWordsForBlitz(
 
 /**
  * GET /api/blitz/questions
- * Mots priorisés (à réviser puis aléatoire), format QCM term → 3 définitions.
+ * Mots priorisés (à réviser mélangés puis aléatoire), QCM français → traduction.
+ * Paramètre optionnel : exclude (ids de mots séparés par des virgules, max 200).
  * Lecture seule.
  */
-export async function GET() {
+export async function GET(request: NextRequest) {
   const user = await getUser();
   if (!user?.id) {
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
   }
+
+  const excludeIds = parseExcludeIds(
+    request.nextUrl.searchParams.get("exclude"),
+  );
 
   const userId = user.id;
   const classListIds = await visibleClassListIdsForStudent(userId);
@@ -251,7 +374,7 @@ export async function GET() {
     definition: w.definition,
   }));
 
-  const definitionLangByListId = buildDefinitionLangByListId(studentWords);
+  const listDirections = buildListBlitzDirections(studentWords);
 
   const allRevs = await db
     .select({
@@ -274,11 +397,12 @@ export async function GET() {
     studentWords,
     latestByWord,
     new Date(),
+    excludeIds,
   );
 
   const questions: BlitzQuestion[] = [];
   for (const word of selectedWords) {
-    const question = buildQuestion(word, studentWords, definitionLangByListId);
+    const question = buildQuestion(word, studentWords, listDirections);
     if (question) {
       questions.push(question);
     }
