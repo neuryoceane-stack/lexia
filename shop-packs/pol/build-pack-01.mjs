@@ -96,7 +96,7 @@ const rows = [
   { terme: "jak grom z jasnego nieba", definition: "nouvelle qui tombe sans le moindre signe avant-coureur (litt. comme le tonnerre dans un ciel clair)", type: "expression" },
   { terme: "burza w szklance wody", definition: "beaucoup d'agitation pour une affaire minuscule (litt. tempête dans un verre d'eau)", type: "expression" },
   { terme: "bujać w obłokach", definition: "avoir la tête dans les rêves plutôt que dans les faits (litt. flotter dans les nuages)", type: "expression" },
-  { terme: "dużo wody upłynęło w Wiśle", definition: "bien du temps a passé depuis (litt. beaucoup d'eau a coulé dans la Vistule)", type: "expression" },
+  { terme: "upłynęło wiele wody", definition: "bien du temps a passé depuis (litt. beaucoup d'eau s'est écoulée)", type: "expression" },
   { terme: "kropla drąży skałę", definition: "un petit effort répété finit par venir à bout d'un obstacle (litt. la goutte creuse le rocher)", type: "expression" },
   { terme: "nie ma dymu bez ognia", definition: "une rumeur a toujours un fond de vrai (litt. pas de fumée sans feu)", type: "expression" },
   { terme: "bawić się ogniem", definition: "prendre un risque dont on connaît le danger (litt. jouer avec le feu)", type: "expression" },

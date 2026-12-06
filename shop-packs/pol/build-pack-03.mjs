@@ -109,7 +109,7 @@ const rows = [
   { terme: "gdzie kucharek sześć, tam nie ma co jeść", definition: "trop de monde à la tâche gâche le résultat (litt. avec six cuisinières, rien à manger)", type: "expression" },
   { terme: "kto rano wstaje, temu Pan Bóg daje", definition: "se lever tôt porte bonheur et profit", type: "expression" },
   { terme: "zakasać rękawy", definition: "se mettre au travail avec ardeur (litt. retrousser ses manches)", type: "expression" },
-  { terme: "wyjść z opałów obronną ręką", definition: "se sortir d'une passe difficile sans dommage (litt. sortir des ennuis la main protectrice)", type: "expression" },
+  { terme: "wyjść z opałów cało", definition: "se sortir d'une passe difficile sans en être trop marqué (litt. sortir des ennuis intact)", type: "expression" },
   { terme: "mieć dwie lewe ręce", definition: "être très maladroit de ses mains (litt. avoir deux mains gauches)", type: "expression" },
   { terme: "złota rączka", definition: "personne habile à tout réparer (litt. petite main en or)", type: "expression" },
   { terme: "załatwić coś po znajomości", definition: "obtenir un avantage grâce à ses relations (litt. régler quelque chose par connaissance)", type: "expression" },

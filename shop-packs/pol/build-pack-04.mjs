@@ -96,7 +96,7 @@ const rows = [
   { terme: "słowo wyleci wróblem, a wróci wołem", definition: "une parole lâchée peut revenir très amplifiée (litt. le mot s'envole moineau et revient bœuf)", type: "expression" },
   { terme: "mowa jest srebrem, a milczenie złotem", definition: "il vaut souvent mieux se taire que parler (litt. la parole est d'argent, le silence d'or)", type: "expression" },
   { terme: "rzucać słowa na wiatr", definition: "parler sans tenir ses promesses (litt. jeter ses mots au vent)", type: "expression" },
-  { terme: "obić się komuś o uszy", definition: "avoir entendu parler d'une chose de façon vague (litt. se cogner aux oreilles)", type: "expression" },
+  { terme: "obcierać się o czyjeś uszy", definition: "parvenir jusqu'à quelqu'un, se faire entendre (litt. se frotter aux oreilles de quelqu'un)", type: "expression" },
   { terme: "z pierwszej ręki", definition: "directement de la source, sans intermédiaire (litt. de première main)", type: "expression" },
   { terme: "ściany mają uszy", definition: "on peut nous écouter, il faut se méfier (litt. les murs ont des oreilles)", type: "expression" },
   { terme: "wyjść na jaw", definition: "être découvert alors que c'était caché (litt. sortir au jour)", type: "expression" },
