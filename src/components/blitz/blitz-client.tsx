@@ -56,6 +56,8 @@ export function BlitzClient() {
 
   const [choiceStates, setChoiceStates] = useState<ChoiceState[]>(["idle", "idle", "idle"]);
   const [inputLocked, setInputLocked] = useState(false);
+  /** Ids des mots déjà tirés depuis l’ouverture de la page (rejouer les exclut). */
+  const [posedWordIds, setPosedWordIds] = useState<string[]>([]);
 
   const phaseRef = useRef(phase);
   const inputLockedRef = useRef(false);
@@ -93,29 +95,44 @@ export function BlitzClient() {
     setPhase("ended");
   }, [clearTimer, clearFeedbackTimeout]);
 
-  const fetchQuestions = useCallback(async (): Promise<ScreenPhase> => {
-    setLoadError("");
-    try {
-      const res = await fetch("/api/blitz/questions");
-      if (!res.ok) {
+  const fetchQuestions = useCallback(
+    async (excludeIds: readonly string[] = []): Promise<ScreenPhase> => {
+      setLoadError("");
+      try {
+        const query =
+          excludeIds.length > 0
+            ? `?exclude=${encodeURIComponent(excludeIds.join(","))}`
+            : "";
+        const res = await fetch(`/api/blitz/questions${query}`);
+        if (!res.ok) {
+          setLoadError("Impossible de charger les questions. Vérifie ta connexion.");
+          return "error";
+        }
+        const data = (await res.json()) as {
+          questions?: BlitzQuestion[];
+          reason?: string;
+        };
+        if (data.reason === "not_enough_words" || !data.questions?.length) {
+          setQuestions([]);
+          return "not_enough_words";
+        }
+        setQuestions(data.questions);
+        const newIds = data.questions.map((q) => q.wordId);
+        setPosedWordIds((prev) => {
+          const merged = new Set(prev);
+          for (const id of newIds) {
+            merged.add(id);
+          }
+          return [...merged];
+        });
+        return "home";
+      } catch {
         setLoadError("Impossible de charger les questions. Vérifie ta connexion.");
         return "error";
       }
-      const data = (await res.json()) as {
-        questions?: BlitzQuestion[];
-        reason?: string;
-      };
-      if (data.reason === "not_enough_words" || !data.questions?.length) {
-        setQuestions([]);
-        return "not_enough_words";
-      }
-      setQuestions(data.questions);
-      return "home";
-    } catch {
-      setLoadError("Impossible de charger les questions. Vérifie ta connexion.");
-      return "error";
-    }
-  }, []);
+    },
+    [],
+  );
 
   const loadInitial = useCallback(async () => {
     setPhase("loading");
@@ -229,9 +246,15 @@ export function BlitzClient() {
     clearFeedbackTimeout();
     resetSessionStats();
     setPhase("loading");
-    const next = await fetchQuestions();
+    const next = await fetchQuestions(posedWordIds);
     setPhase(next === "home" ? "home" : next);
-  }, [clearTimer, clearFeedbackTimeout, resetSessionStats, fetchQuestions]);
+  }, [
+    clearTimer,
+    clearFeedbackTimeout,
+    resetSessionStats,
+    fetchQuestions,
+    posedWordIds,
+  ]);
 
   const timerProgress =
     BLITZ_DURATION_SEC > 0 ? (timeLeft / BLITZ_DURATION_SEC) * 100 : 0;
