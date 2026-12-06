@@ -98,7 +98,7 @@ const rows = [
   { terme: "ter cabeça de alho chocho", definition: "être étourdi, tout oublier (litt. avoir une tête d'ail creux)", type: "expression" },
   { terme: "não perceber patavina", definition: "ne rien comprendre du tout", type: "expression" },
   { terme: "ser um crânio", definition: "être très intelligent, un as (litt. être un crâne)", type: "expression" },
-  { terme: "dar uma branca", definition: "avoir un trou de mémoire soudain (litt. donner un blanc)", type: "expression" },
+  { terme: "dar um branco", definition: "avoir un trou de mémoire soudain (litt. donner un blanc)", type: "expression" },
   { terme: "puxar pela cabeça", definition: "se creuser la tête ; puxar veut dire tirer, pas pousser", type: "expression" },
   { terme: "ver-se grego", definition: "avoir beaucoup de mal à faire quelque chose (litt. se voir grec)", type: "expression" },
   { terme: "isso para mim é chinês", definition: "c'est de l'hébreu pour moi (litt. pour moi, c'est du chinois)", type: "expression" },

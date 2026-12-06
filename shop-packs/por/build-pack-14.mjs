@@ -102,7 +102,7 @@ const rows = [
   { terme: "os amigos são para as ocasiões", definition: "c'est dans le besoin qu'on reconnaît ses amis (litt. les amis sont pour les occasions)", type: "expression" },
   { terme: "ter um fraquinho por alguém", definition: "avoir un faible pour quelqu'un", type: "expression" },
   { terme: "estar nas suas sete quintas", definition: "être comme un poisson dans l'eau, aux anges (litt. être dans ses sept domaines)", type: "expression" },
-  { terme: "ficar de cara à banda", definition: "rester bouche bée, décontenancé (litt. rester le visage de côté)", type: "expression" },
+  { terme: "ficar sem pinga de sangue", definition: "rester blême, être saisi de peur ou de choc (litt. ne plus avoir une goutte de sang)", type: "expression" },
   { terme: "ir aos arames", definition: "sortir de ses gonds, s'emporter (litt. aller aux fils de fer)", type: "expression" },
   { terme: "chorar baba e ranho", definition: "pleurer toutes les larmes de son corps (litt. pleurer bave et morve)", type: "expression" },
   { terme: "levar com os pés", definition: "se faire larguer par son copain ou sa copine (litt. recevoir les pieds)", type: "expression" },
