@@ -5,6 +5,7 @@ import { db } from "@/lib/db";
 import { revisionSessions } from "@/lib/db/schema";
 import { eq } from "drizzle-orm";
 import { nanoid } from "nanoid";
+import { noteWeeklyGoalCrossing } from "@/lib/product-events";
 
 /**
  * POST /api/revision/session
@@ -77,6 +78,8 @@ export async function POST(request: Request) {
     wordsRetained,
     wordsWritten,
   });
+
+  noteWeeklyGoalCrossing({ userId, wordsInSession: wordsSeen });
 
   const [created] = await db
     .select()

@@ -7,6 +7,7 @@ import { signToken } from "@/lib/jwt";
 import { AUTH_COOKIE_NAME } from "@/lib/auth";
 import { JWT_EXPIRY_SECONDS } from "@/lib/jwt";
 import { checkRateLimit, resetRateLimit } from "@/lib/rate-limit";
+import { logDailyEvent } from "@/lib/product-events";
 
 function getClientIp(request: Request): string {
   const forwarded = request.headers.get("x-forwarded-for");
@@ -90,6 +91,10 @@ export async function POST(request: Request) {
   }`;
 
   resetRateLimit(ip);
+
+  if (role === "etudiant") {
+    logDailyEvent("login_returned", user.id);
+  }
 
   const res = NextResponse.json({ ok: true, userId: user.id });
   res.headers.set("Set-Cookie", cookie);

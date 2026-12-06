@@ -3,6 +3,7 @@ import { getUser } from "@/lib/auth";
 import { readOptionalPromoCode } from "@/lib/promo-codes";
 import { parseBillingPlan } from "@/lib/subscription";
 import { billingHttpError, createSubscriptionCheckout } from "@/lib/stripe-billing";
+import { logEvent } from "@/lib/product-events";
 
 /** Démarre un Checkout Stripe en mode abonnement (mensuel ou annuel). */
 export async function POST(req: Request) {
@@ -40,6 +41,7 @@ export async function POST(req: Request) {
       plan,
       promoCode: promo.code,
     });
+    logEvent("checkout_started", user.id, { plan });
     return NextResponse.json({ url });
   } catch (error) {
     const httpError = billingHttpError(error);

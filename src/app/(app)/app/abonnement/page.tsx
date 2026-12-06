@@ -4,6 +4,7 @@ import { getUser } from "@/lib/auth";
 import { loadSubscriptionView, confirmCheckoutSessionForUser, billingHttpError } from "@/lib/stripe-billing";
 import { AbonnementClient } from "./abonnement-client";
 import { isFreemiumEnabled } from "@/lib/freemium";
+import { logDailyEvent } from "@/lib/product-events";
 
 const dmSans = DM_Sans({
   subsets: ["latin"],
@@ -19,6 +20,9 @@ export default async function AbonnementPage({
   const user = await getUser();
   if (!user) redirect("/login");
   if (user.role === "professeur") redirect("/app/professeur");
+  if (user.role === "etudiant") {
+    logDailyEvent("paywall_viewed", user.id);
+  }
 
   const params = await searchParams;
   const checkout =

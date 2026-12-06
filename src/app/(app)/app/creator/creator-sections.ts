@@ -16,7 +16,8 @@
  * - churn    → désabonnements (GET /api/creator/churn)
  * - promo → codes promo (GET, POST /api/creator/promo, PATCH /api/creator/promo/[id])
  * - announcements → annonces (GET, POST /api/creator/announcements, PATCH et DELETE /api/creator/announcements/[id])
- * - funnel → pas de données, état vide
+ * - funnel → collecte K8a (ai_usage_events, product_events), écran encore vide.
+ *   K8b : la première liste exclut les listes dont lists.source = "shop".
  */
 
 export const CREATOR_SECTIONS = [

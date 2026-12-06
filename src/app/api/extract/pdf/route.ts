@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/auth";
 import { paywallDenial } from "@/lib/paywall";
 import { parseLinesToItems } from "@/lib/extract";
+import { logImportEvent } from "@/lib/product-events";
 import { getDocumentProxy, extractText } from "unpdf";
 import { logServerError } from "@/lib/server-error-log";
 
@@ -29,6 +30,7 @@ export async function POST(request: Request) {
     );
   }
   const buffer = new Uint8Array(await file.arrayBuffer());
+  logImportEvent("import_started", user.id, "pdf", "nouvelle_liste");
   let text: string;
   try {
     const pdf = await getDocumentProxy(buffer);
@@ -45,6 +47,7 @@ export async function POST(request: Request) {
     const message =
       err instanceof Error ? err.message : "Erreur lors de la lecture du PDF";
     console.error("PDF extract error:", err);
+    logImportEvent("import_failed", user.id, "pdf", "nouvelle_liste");
     logServerError({
       source: "ai",
       route: "/api/extract/pdf",
@@ -55,5 +58,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: message }, { status: 500 });
   }
   const items = parseLinesToItems(text);
+  logImportEvent("import_succeeded", user.id, "pdf", "nouvelle_liste");
   return NextResponse.json({ items });
 }

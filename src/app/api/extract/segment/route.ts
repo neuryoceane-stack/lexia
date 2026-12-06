@@ -3,6 +3,7 @@ import Anthropic from "@anthropic-ai/sdk";
 import { getUser } from "@/lib/auth";
 import { paywallDenial } from "@/lib/paywall";
 import { CLAUDE_MODEL } from "@/lib/ai-model";
+import { readAnthropicTokenUsage, withAiUsage } from "@/lib/ai-usage";
 import {
   PREFERRED_LANGUAGE_OPTIONS,
 } from "@/lib/language";
@@ -78,11 +79,18 @@ export async function POST(request: Request) {
 
   try {
     const anthropic = new Anthropic({ apiKey });
-    const response = await anthropic.messages.create({
+    const response = await withAiUsage({
+      userId: user.id,
+      feature: "segment",
       model: CLAUDE_MODEL,
-      max_tokens: 4096,
-      system: CLAUDE_SYSTEM_PROMPT,
-      messages: [{ role: "user", content: userPrompt }],
+      readUsage: readAnthropicTokenUsage,
+      call: () =>
+        anthropic.messages.create({
+          model: CLAUDE_MODEL,
+          max_tokens: 4096,
+          system: CLAUDE_SYSTEM_PROMPT,
+          messages: [{ role: "user", content: userPrompt }],
+        }),
     });
 
     const textContent = response.content.find((c) => c.type === "text");

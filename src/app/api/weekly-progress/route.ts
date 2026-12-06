@@ -2,24 +2,15 @@ import { NextResponse } from "next/server";
 import { getUser } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { revisionSessions, users } from "@/lib/db/schema";
-import { eq, gte, and, sql } from "drizzle-orm";
-
-function getMondayMidnight(): Date {
-  const now = new Date();
-  const day = now.getDay();
-  const daysFromMonday = day === 0 ? 6 : day - 1;
-  const monday = new Date(now);
-  monday.setDate(now.getDate() - daysFromMonday);
-  monday.setHours(0, 0, 0, 0);
-  return monday;
-}
+import { and, eq, gte, sql } from "drizzle-orm";
+import { startOfLocalWeek } from "@/lib/local-calendar";
 
 export async function GET() {
   const user = await getUser();
   if (!user?.id)
     return NextResponse.json({ error: "Non autorisé" }, { status: 401 });
 
-  const monday = getMondayMidnight();
+  const monday = startOfLocalWeek(new Date());
 
   const [userData] = await db
     .select({ weeklyGoal: users.weeklyGoal })
