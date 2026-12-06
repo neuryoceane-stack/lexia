@@ -109,7 +109,7 @@ const rows = [
   { terme: "april doet wat hij wil", definition: "le temps d'avril est imprévisible", type: "expression" },
   { terme: "de zon schijnt voor iedereen", definition: "le bonheur est accessible à tous (litt. le soleil brille pour tout le monde)", type: "expression" },
   { terme: "wie wind zaait, zal storm oogsten", definition: "qui agit imprudemment en subira les conséquences (litt. qui sème le vent récoltera la tempête)", type: "expression" },
-  { terme: "de put dichtstampen als het kalf verdronken is", definition: "réagir trop tard face au danger (litt. fermer la fosse quand le veau est noyé)", type: "expression" },
+  { terme: "de put dempen als het kalf verdronken is", definition: "réagir trop tard face au danger (litt. combler la fosse quand le veau est noyé)", type: "expression" },
   { terme: "wie het kleine niet eert, is het grote niet weerd", definition: "ménager les petites ressources pour préserver l'essentiel (litt. qui ne respecte pas le petit ne mérite pas le grand)", type: "expression" },
   { terme: "in de prak rijden", definition: "ruiner quelque chose (litt. rouler dessus en l'écrasant)", type: "expression" },
   { terme: "voor het blok gezet worden", definition: "être mis face à ses responsabilités (litt. placé devant le bloc de coupe)", type: "expression" },

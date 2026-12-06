@@ -112,7 +112,7 @@ const rows = [
   { terme: "op zijn plaats zetten", definition: "remettre quelqu'un à sa place (litt. le mettre à sa place)", type: "expression" },
   { terme: "achter de feiten aanlopen", definition: "être toujours en retard sur les événements", type: "expression" },
   { terme: "het hoogste woord hebben", definition: "dominer la conversation, avoir le dernier mot", type: "expression" },
-  { terme: "in de file staan", definition: "être coincé dans les embouteillages (litt. être dans la file)", type: "expression" },
+  { terme: "de beste stuurlui staan aan wal", definition: "tout le monde donne des conseils quand ce n'est pas à lui d'agir (litt. les meilleurs pilotes restent sur le quai)", type: "expression" },
   { terme: "aan het einde van de rit", definition: "au bout du compte, quand tout est terminé", type: "expression" },
 ];
 

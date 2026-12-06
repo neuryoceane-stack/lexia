@@ -23,7 +23,7 @@ const rows = [
   { terme: "de schilder", definition: "peintre", type: "" },
   { terme: "het doek", definition: "toile sur laquelle peint l'artiste", type: "" },
   { terme: "de verfkwast", definition: "pinceau", type: "" },
-  { terme: "de schilderij", definition: "tableau, toile peinte", type: "" },
+  { terme: "het schilderij", definition: "tableau, toile peinte", type: "" },
   { terme: "het beeldhouwwerk", definition: "sculpture", type: "" },
   { terme: "het standbeeld", definition: "statue", type: "" },
   { terme: "het portret", definition: "portrait", type: "" },

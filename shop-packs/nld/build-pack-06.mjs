@@ -109,7 +109,7 @@ const rows = [
   { terme: "tot een vergelijk komen", definition: "aboutir à un compromis", type: "expression" },
   { terme: "de i's puntjes zetten", definition: "préciser les derniers détails sans ambiguïté", type: "expression" },
   { terme: "in hetzelfde schuitje zitten", definition: "partager la même situation difficile", type: "expression" },
-  { terme: "alles bij het rechte eind houden", definition: "mener les choses de façon ordonnée et correcte", type: "expression" },
+  { terme: "geen blad voor de mond nemen", definition: "parler sans détour, dire ce qu'on pense", type: "expression" },
   { terme: "op de barricaden gaan", definition: "descendre dans la rue pour protester", type: "expression" },
   { terme: "een oogje dichtdoen", definition: "fermer les yeux sur une faute", type: "expression" },
   { terme: "zichzelf in de voet schieten", definition: "nuire à ses propres intérêts", type: "expression" },

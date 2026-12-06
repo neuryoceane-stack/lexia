@@ -95,7 +95,7 @@ const rows = [
   // —— 20 expressions ——
   { terme: "veel stof doen opwaaien", definition: "faire beaucoup parler de soi (litt. soulever beaucoup de poussière)", type: "expression" },
   { terme: "in de mode zijn", definition: "être très à la mode", type: "expression" },
-  { terme: "de hele stad praat ervan", definition: "être sur toutes les lèvres (litt. toute la ville en parle)", type: "expression" },
+  { terme: "in aller mond zijn", definition: "être sur toutes les lèvres, très commenté", type: "expression" },
   { terme: "sprookjes vertellen", definition: "raconter des histoires invraisemblables (litt. raconter des contes de fées)", type: "expression" },
   { terme: "de spijker op de kop slaan", definition: "mettre le doigt sur l'essentiel (litt. frapper le clou sur la tête)", type: "expression" },
   { terme: "zien is geloven", definition: "il faut le voir pour le croire", type: "expression" },
@@ -104,7 +104,7 @@ const rows = [
   { terme: "in de maling nemen", definition: "se moquer de quelqu'un, le berner", type: "expression" },
   { terme: "uit de school klappen", definition: "vendre la mèche, révéler un secret", type: "expression" },
   { terme: "met open mond staan", definition: "rester bouche bée", type: "expression" },
-  { terme: "in alle windstreken", definition: "partout, dans tous les coins (litt. dans tous les vents)", type: "expression" },
+  { terme: "ergens lucht van krijgen", definition: "entendre parler de quelque chose, en avoir vent", type: "expression" },
   { terme: "erin trappen", definition: "tomber dans le panneau", type: "expression" },
   { terme: "gebakken lucht", definition: "paroles en l'air, promesses sans fond (litt. air cuit)", type: "expression" },
   { terme: "kletsen als een tierelier", definition: "bavarder sans arrêt (litt. papoter comme un merle)", type: "expression" },

@@ -104,7 +104,7 @@ const rows = [
   { terme: "het kost een rib uit mijn lijf", definition: "ça coûte les yeux de la tête (litt. ça me coûte une côte)", type: "expression" },
   { terme: "met beide benen op de grond staan", definition: "avoir les pieds sur terre, rester réaliste", type: "expression" },
   { terme: "fit als een hoentje", definition: "être en pleine forme (litt. en forme comme une poule)", type: "expression" },
-  { terme: "zijn verstand gebruiken", definition: "faire appel à sa raison, ne pas agir à la légère", type: "expression" },
+  { terme: "ziek als een hond zijn", definition: "être très malade (litt. malade comme un chien)", type: "expression" },
   { terme: "de haren te berge rijzen", definition: "avoir les cheveux qui se dressent de peur ou de stupeur", type: "expression" },
   { terme: "zijn neus optrekken", definition: "faire la moue, montrer sa désapprobation", type: "expression" },
   { terme: "op zijn kop staan", definition: "être sens dessus dessous", type: "expression" },
