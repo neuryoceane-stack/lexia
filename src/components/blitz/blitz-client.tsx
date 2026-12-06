@@ -3,18 +3,18 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
-import { Loader2, RefreshCw, Zap, Flame } from "lucide-react";
+import { Check, Loader2, RefreshCw, Timer, Flame, X } from "lucide-react";
 
 const BLITZ_DURATION_SEC = 30;
 const POINTS_PER_CORRECT = 10;
 const CORRECT_FEEDBACK_MS = 300;
 const WRONG_FEEDBACK_MS = 600;
 
-const BLITZ_VIOLET = "#6C3FC8";
-const BLITZ_GOLD = "#F5A623";
-const BLITZ_GREEN = "#1D9E75";
-const BLITZ_PAGE_BG = "#F8F7FF";
-const BLITZ_WRONG_SOFT = "#E8B4B0";
+const headingStyle = {
+  fontFamily: "var(--font-heading)",
+  fontWeight: 700,
+  color: "var(--ink)",
+} as const;
 
 type BlitzQuestion = {
   wordId: string;
@@ -237,17 +237,21 @@ export function BlitzClient() {
     BLITZ_DURATION_SEC > 0 ? (timeLeft / BLITZ_DURATION_SEC) * 100 : 0;
 
   const shellClass =
-    "mx-auto flex min-h-[calc(100vh-12rem)] max-w-lg flex-col font-[family-name:var(--font-sans)]";
+    "mx-auto flex min-h-[calc(100vh-12rem)] max-w-lg flex-col font-[family-name:var(--font-sans)] max-md:pb-[calc(76px+5.5rem+env(safe-area-inset-bottom,0px))]";
+
+  const cardSurfaceClass =
+    "rounded-[20px] border border-line bg-surface px-6 py-10 text-center";
+
+  const primaryButtonClass =
+    "inline-flex w-full max-w-xs min-h-14 items-center justify-center gap-2 rounded-full bg-ink px-8 text-base font-medium text-surface transition-colors hover:bg-ink-hover";
 
   if (phase === "loading") {
     return (
-      <div className={shellClass} style={{ color: BLITZ_VIOLET }}>
+      <div className={shellClass}>
         <BackLink href="/app">Retour</BackLink>
         <div className="flex flex-1 flex-col items-center justify-center gap-3 text-center">
-          <Loader2 className="h-10 w-10 animate-spin" style={{ color: BLITZ_VIOLET }} />
-          <p className="text-base font-medium" style={{ color: "#4F615B" }}>
-            Préparation du Blitz…
-          </p>
+          <Loader2 className="h-10 w-10 animate-spin text-ink" aria-hidden />
+          <p className="text-base font-medium text-muted">Préparation du Blitz…</p>
         </div>
       </div>
     );
@@ -257,18 +261,11 @@ export function BlitzClient() {
     return (
       <div className={shellClass}>
         <BackLink href="/app">Retour</BackLink>
-        <div
-          className="flex flex-1 flex-col items-center justify-center rounded-2xl border px-6 py-10 text-center"
-          style={{ backgroundColor: BLITZ_PAGE_BG, borderColor: "#E2DCF5" }}
-        >
-          <p className="text-lg font-medium text-[#12332B]">
+        <div className={`flex flex-1 flex-col items-center justify-center ${cardSurfaceClass}`}>
+          <p className="text-lg font-medium text-ink">
             Ajoutez au moins 8 mots à votre bibliothèque pour jouer au Blitz.
           </p>
-          <Link
-            href="/app/familles"
-            className="mt-8 inline-flex min-h-[52px] items-center justify-center rounded-[20px] px-8 text-base font-medium text-white transition hover:opacity-95"
-            style={{ backgroundColor: BLITZ_VIOLET }}
-          >
+          <Link href="/app/familles" className={`mt-8 ${primaryButtonClass} no-underline`}>
             Aller à la bibliothèque
           </Link>
         </div>
@@ -280,18 +277,14 @@ export function BlitzClient() {
     return (
       <div className={shellClass}>
         <BackLink href="/app">Retour</BackLink>
-        <div
-          className="flex flex-1 flex-col items-center justify-center rounded-2xl border px-6 py-10 text-center"
-          style={{ backgroundColor: BLITZ_PAGE_BG, borderColor: "#E2DCF5" }}
-        >
-          <p className="text-lg font-medium text-[#12332B]">{loadError}</p>
+        <div className={`flex flex-1 flex-col items-center justify-center ${cardSurfaceClass}`}>
+          <p className="text-lg font-medium text-ink">{loadError}</p>
           <button
             type="button"
             onClick={() => void loadInitial()}
-            className="mt-8 inline-flex min-h-[52px] items-center justify-center gap-2 rounded-[20px] px-8 text-base font-medium text-white transition hover:opacity-95"
-            style={{ backgroundColor: BLITZ_VIOLET }}
+            className={`mt-8 ${primaryButtonClass}`}
           >
-            <RefreshCw className="h-5 w-5" aria-hidden />
+            <RefreshCw className="h-5 w-5" strokeWidth={1.8} aria-hidden />
             Réessayer
           </button>
         </div>
@@ -301,32 +294,22 @@ export function BlitzClient() {
 
   if (phase === "home") {
     return (
-      <div className={shellClass} style={{ backgroundColor: "transparent" }}>
+      <div className={shellClass}>
         <BackLink href="/app">Retour</BackLink>
-        <div
-          className="flex flex-1 flex-col items-center justify-center rounded-2xl px-6 py-12 text-center"
-          style={{ backgroundColor: BLITZ_PAGE_BG }}
-        >
-          <Zap
-            className="mb-4 h-12 w-12"
-            style={{ color: BLITZ_VIOLET }}
-            aria-hidden
-          />
-          <h1
-            className="text-4xl font-medium tracking-tight"
-            style={{ color: BLITZ_VIOLET, fontFamily: "var(--font-sans)" }}
+        <div className={`flex flex-1 flex-col items-center justify-center ${cardSurfaceClass}`}>
+          <span
+            className="mb-4 flex h-14 w-14 items-center justify-center rounded-full"
+            style={{ background: "var(--mark)" }}
           >
+            <Timer className="h-7 w-7 text-ink" strokeWidth={1.8} aria-hidden />
+          </span>
+          <h1 className="text-4xl tracking-tight" style={headingStyle}>
             Blitz
           </h1>
-          <p className="mt-3 max-w-xs text-base font-normal" style={{ color: "#4F615B" }}>
+          <p className="mt-3 max-w-xs text-base font-normal text-muted">
             30 secondes, un maximum de mots !
           </p>
-          <button
-            type="button"
-            onClick={startGame}
-            className="mt-10 w-full max-w-xs min-h-[56px] rounded-[20px] text-lg font-medium text-white shadow-md transition hover:opacity-95 active:scale-[0.99]"
-            style={{ backgroundColor: BLITZ_VIOLET }}
-          >
+          <button type="button" onClick={startGame} className={`mt-10 ${primaryButtonClass} text-lg`}>
             Jouer
           </button>
         </div>
@@ -338,48 +321,43 @@ export function BlitzClient() {
     return (
       <div className={shellClass}>
         <BackLink href="/app">Retour</BackLink>
-        <div
-          className="flex flex-1 flex-col items-center justify-center rounded-2xl px-6 py-10 text-center"
-          style={{ backgroundColor: BLITZ_PAGE_BG }}
-        >
-          <h2 className="text-2xl font-medium" style={{ color: BLITZ_VIOLET }}>
+        <div className={`flex flex-1 flex-col items-center justify-center ${cardSurfaceClass}`}>
+          <h2 className="text-2xl" style={headingStyle}>
             Temps écoulé !
           </h2>
-          <p
-            className="mt-6 text-5xl font-medium tabular-nums"
-            style={{ color: BLITZ_VIOLET }}
-          >
+          <p className="mt-6 text-5xl tabular-nums" style={headingStyle}>
             {score}
           </p>
-          <p className="mt-1 text-sm font-normal" style={{ color: "#4F615B" }}>
-            points
-          </p>
-          <ul className="mt-8 w-full max-w-xs space-y-2 text-left text-base font-normal" style={{ color: "#12332B" }}>
-            <li className="flex justify-between rounded-xl bg-white px-4 py-3">
+          <p className="mt-1 text-sm font-normal text-muted">points</p>
+          <ul className="mt-8 w-full max-w-xs space-y-2 text-left text-base font-normal text-ink">
+            <li className="flex justify-between rounded-[14px] border border-line bg-page px-4 py-3">
               <span>Bonnes réponses</span>
-              <span className="font-medium" style={{ color: BLITZ_GREEN }}>
+              <span className="inline-flex items-center gap-1 font-medium text-just-text">
+                <Check size={16} strokeWidth={1.8} className="text-just-sign" aria-hidden />
                 {correctCount}
               </span>
             </li>
-            <li className="flex justify-between rounded-xl bg-white px-4 py-3">
+            <li className="flex justify-between rounded-[14px] border border-line bg-page px-4 py-3">
               <span>Mauvaises réponses</span>
-              <span className="font-medium text-[#9C1F18]">{wrongCount}</span>
+              <span className="inline-flex items-center gap-1 font-medium text-false-text">
+                <X size={16} strokeWidth={1.8} className="text-false-sign" aria-hidden />
+                {wrongCount}
+              </span>
             </li>
-            <li className="flex justify-between rounded-xl bg-white px-4 py-3">
+            <li className="flex justify-between rounded-[14px] border border-line bg-page px-4 py-3">
               <span>Combo max</span>
               <span
-                className="inline-flex items-center gap-1 font-medium"
-                style={{ color: BLITZ_GOLD }}
+                className="inline-flex min-h-8 items-center gap-1 rounded-full bg-mark px-3 text-sm font-medium text-ink"
+                aria-label={`Combo maximum fois ${maxMultiplier}`}
               >
-                <Flame className="h-4 w-4" aria-hidden />×{maxMultiplier}
+                <Flame className="h-4 w-4" strokeWidth={1.8} aria-hidden />×{maxMultiplier}
               </span>
             </li>
           </ul>
           <button
             type="button"
             onClick={() => void handleReplay()}
-            className="mt-10 w-full max-w-xs min-h-[60px] rounded-[20px] text-xl font-medium text-white shadow-md transition hover:opacity-95"
-            style={{ backgroundColor: BLITZ_VIOLET }}
+            className={`mt-10 ${primaryButtonClass} text-lg`}
           >
             Rejouer
           </button>
@@ -394,91 +372,72 @@ export function BlitzClient() {
   }
 
   return (
-    <div
-      className={`${shellClass} gap-4 pb-8`}
-      style={{ backgroundColor: BLITZ_PAGE_BG }}
-    >
+    <div className={`${shellClass} gap-4`}>
       <BackLink href="/app">Retour</BackLink>
 
-      <div className="rounded-2xl bg-white px-4 py-4 shadow-sm" style={{ borderRadius: 14 }}>
+      <div className="rounded-[20px] border border-line bg-surface px-4 py-4">
         <div className="mb-2 flex items-center justify-between gap-3">
           <div className="flex items-center gap-2">
-            <span className="text-sm font-medium" style={{ color: "#4F615B" }}>
-              Temps
-            </span>
+            <span className="text-sm font-medium text-muted">Temps</span>
             <span
-              className="text-lg font-medium tabular-nums"
-              style={{ color: timeLeft <= 5 ? "#9C1F18" : BLITZ_VIOLET }}
+              className={`text-lg font-medium tabular-nums ${timeLeft <= 5 ? "text-false-text" : "text-ink"}`}
             >
               {timeLeft}s
             </span>
           </div>
           <div className="flex items-center gap-3">
-            <span className="text-sm font-medium" style={{ color: "#4F615B" }}>
-              Score
-            </span>
-            <span className="text-lg font-medium tabular-nums" style={{ color: BLITZ_VIOLET }}>
-              {score}
-            </span>
+            <span className="text-sm font-medium text-muted">Score</span>
+            <span className="text-lg font-medium tabular-nums text-ink">{score}</span>
             <span
-              className="inline-flex min-h-[32px] items-center gap-1 rounded-full px-3 text-sm font-medium text-[#12332B]"
-              style={{ backgroundColor: BLITZ_GOLD }}
+              className="inline-flex min-h-8 items-center gap-1 rounded-full bg-mark px-3 text-sm font-medium text-ink"
               aria-label={`Combo fois ${currentMultiplier}`}
             >
-              <Flame className="h-4 w-4" aria-hidden />×{currentMultiplier}
+              <Flame className="h-4 w-4" strokeWidth={1.8} aria-hidden />×{currentMultiplier}
             </span>
           </div>
         </div>
-        <div
-          className="h-2 w-full overflow-hidden rounded-full"
-          style={{ backgroundColor: "#E8E4F8" }}
-        >
+        <div className="h-2 w-full overflow-hidden rounded-full bg-page">
           <div
-            className="h-full rounded-full transition-[width] duration-1000 ease-linear"
-            style={{ width: `${timerProgress}%`, backgroundColor: BLITZ_VIOLET }}
+            className="h-full rounded-full bg-mark transition-[width] duration-1000 ease-linear"
+            style={{ width: `${timerProgress}%` }}
           />
         </div>
       </div>
 
-      <div
-        className="flex min-h-[140px] flex-col items-center justify-center rounded-2xl border bg-white px-4 py-8 text-center shadow-sm"
-        style={{ borderColor: "#E2DCF5", borderRadius: 16 }}
-      >
-        <p className="text-3xl font-medium leading-snug sm:text-4xl" style={{ color: "#12332B" }}>
-          {question.prompt}
-        </p>
+      <div className="flex min-h-[140px] flex-col items-center justify-center rounded-[20px] border border-line bg-surface px-4 py-8 text-center">
+        <p className="text-3xl font-medium leading-snug text-ink sm:text-4xl">{question.prompt}</p>
       </div>
 
       <div className="flex flex-col gap-3">
         {question.choices.map((choice, i) => {
           const state = choiceStates[i];
-          let bg = "#FFFFFF";
-          let border = "#E2DCF5";
-          let text = "#12332B";
-          if (state === "correct") {
-            bg = `${BLITZ_GREEN}22`;
-            border = BLITZ_GREEN;
-            text = "#0F4D35";
-          } else if (state === "wrong") {
-            bg = BLITZ_WRONG_SOFT;
-            border = "#C48A86";
-            text = "#7A2E28";
-          }
+          const stateClass =
+            state === "correct"
+              ? "border-just-sign bg-just-bg text-just-text"
+              : state === "wrong"
+                ? "border-false-sign bg-false-bg text-false-text"
+                : "border-line bg-surface text-ink";
           return (
             <button
               key={`${question.wordId}-${i}-${choice}`}
               type="button"
               disabled={inputLocked}
               onClick={() => handleChoice(i)}
-              className="min-h-[56px] w-full rounded-2xl border-2 px-4 py-3 text-left text-base font-medium transition disabled:opacity-90"
-              style={{
-                backgroundColor: bg,
-                borderColor: border,
-                color: text,
-                borderRadius: 14,
-              }}
+              className={`flex min-h-14 w-full items-center justify-between gap-3 rounded-[14px] border px-4 py-3 text-left text-base font-medium transition disabled:opacity-90 ${stateClass}`}
             >
-              {choice}
+              <span className="min-w-0 flex-1">{choice}</span>
+              {state === "correct" ? (
+                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-just-text">
+                  <Check size={18} strokeWidth={1.8} className="text-just-sign" aria-hidden />
+                  Juste
+                </span>
+              ) : null}
+              {state === "wrong" ? (
+                <span className="inline-flex shrink-0 items-center gap-1 text-sm font-medium text-false-text">
+                  <X size={18} strokeWidth={1.8} className="text-false-sign" aria-hidden />
+                  Faux
+                </span>
+              ) : null}
             </button>
           );
         })}

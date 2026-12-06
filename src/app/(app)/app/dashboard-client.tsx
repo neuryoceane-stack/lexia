@@ -4,6 +4,7 @@ import { useState, useEffect, useRef } from "react";
 import Link from "next/link";
 import {
   Zap,
+  Timer,
   ArrowRight,
   Flame,
   Brain,
@@ -79,16 +80,6 @@ const iconWellStyle = {
 const markWellStyle = {
   ...iconWellStyle,
   background: "var(--mark)",
-  border: "none",
-} as const;
-
-const BLITZ_VIOLET = "#6C3FC8";
-const BLITZ_GOLD = "#F5A623";
-const BLITZ_CARD_BG = "#F8F7FF";
-
-const blitzWellStyle = {
-  ...iconWellStyle,
-  background: BLITZ_VIOLET,
   border: "none",
 } as const;
 
@@ -240,7 +231,7 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
   const greetingName = firstName && firstName.length > 0 ? firstName : null;
 
   return (
-    <div className="flex flex-col gap-8">
+    <div className="flex flex-col gap-8 max-md:pb-[calc(76px+5.5rem+env(safe-area-inset-bottom,0px))]">
       <div>
         <h1
           style={{
@@ -357,37 +348,24 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
         <section
           className="flex flex-col gap-4"
           style={{
-            background: BLITZ_CARD_BG,
-            border: `1.5px solid ${BLITZ_VIOLET}`,
-            borderRadius: 16,
+            background: "var(--surface)",
+            border: "1.5px solid var(--ink)",
+            borderRadius: 20,
             padding: 20,
           }}
         >
           <div className="flex items-center gap-3 md:items-start">
-            <span style={blitzWellStyle}>
-              <Zap size={20} strokeWidth={1.8} color={BLITZ_GOLD} fill={BLITZ_GOLD} aria-hidden />
+            <span style={markWellStyle}>
+              <Timer size={20} strokeWidth={1.8} color="var(--ink)" aria-hidden />
             </span>
             <div className="min-w-0 flex-1">
               <p
                 className="whitespace-nowrap text-[16px] md:text-[20px]"
-                style={{
-                  fontFamily: "var(--font-sans)",
-                  fontWeight: 500,
-                  color: BLITZ_VIOLET,
-                  lineHeight: 1.15,
-                }}
+                style={{ ...headingStyle, lineHeight: 1.15 }}
               >
                 Blitz
               </p>
-              <p
-                style={{
-                  marginTop: 4,
-                  fontSize: 14,
-                  fontWeight: 400,
-                  color: "var(--ink)",
-                  fontFamily: "var(--font-sans)",
-                }}
-              >
+              <p style={{ marginTop: 4, fontSize: 14, color: "var(--ink)", fontWeight: 500 }}>
                 30 secondes, un maximum de mots
               </p>
             </div>
@@ -396,8 +374,8 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
               onClick={() => {
                 if (navigator.vibrate) navigator.vibrate(10);
               }}
-              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full px-3.5 text-white no-underline transition-opacity hover:opacity-95 md:hidden"
-              style={{ fontWeight: 500, fontSize: 14, background: BLITZ_VIOLET }}
+              className="inline-flex h-11 shrink-0 items-center justify-center rounded-full bg-ink px-3.5 text-surface no-underline transition-colors hover:bg-ink-hover md:hidden"
+              style={{ fontWeight: 500, fontSize: 14 }}
             >
               Jouer
             </Link>
@@ -407,8 +385,8 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
             onClick={() => {
               if (navigator.vibrate) navigator.vibrate(10);
             }}
-            className="mt-auto hidden h-14 items-center justify-center gap-2 rounded-full px-5 text-white no-underline transition-opacity hover:opacity-95 md:inline-flex"
-            style={{ fontWeight: 500, fontSize: 16, background: BLITZ_VIOLET }}
+            className="mt-auto hidden h-14 items-center justify-center gap-2 rounded-full bg-ink px-5 text-surface no-underline transition-colors hover:bg-ink-hover md:inline-flex"
+            style={{ fontWeight: 500, fontSize: 16 }}
           >
             Jouer
             <ArrowRight size={18} strokeWidth={1.8} aria-hidden />
