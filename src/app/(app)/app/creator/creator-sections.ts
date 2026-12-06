@@ -16,8 +16,9 @@
  * - churn    → désabonnements (GET /api/creator/churn)
  * - promo → codes promo (GET, POST /api/creator/promo, PATCH /api/creator/promo/[id])
  * - announcements → annonces (GET, POST /api/creator/announcements, PATCH et DELETE /api/creator/announcements/[id])
- * - funnel → collecte K8a (ai_usage_events, product_events), écran encore vide.
- *   K8b : la première liste exclut les listes dont lists.source = "shop".
+ * - funnel → entonnoir et coûts IA (K8b) : GET /api/creator/funnel et GET /api/creator/ai-costs.
+ *   Collecte K8a (ai_usage_events, product_events). La première liste exclut lists.source = "shop".
+ *   Première révision = premier enregistrement dans revisions. UI : étapes 3–5.
  */
 
 export const CREATOR_SECTIONS = [
