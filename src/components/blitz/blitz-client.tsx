@@ -3,7 +3,25 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { BackLink } from "@/components/back-link";
-import { Check, Loader2, RefreshCw, Timer, Flame, X } from "lucide-react";
+import {
+  Check,
+  Loader2,
+  Music,
+  RefreshCw,
+  Timer,
+  Flame,
+  Volume2,
+  VolumeX,
+  X,
+} from "lucide-react";
+import {
+  blitzComboMilestoneForStreak,
+  getBlitzAudio,
+  readBlitzMusicEnabled,
+  readBlitzSoundsEnabled,
+  writeBlitzMusicEnabled,
+  writeBlitzSoundsEnabled,
+} from "@/lib/blitz-audio";
 
 const BLITZ_DURATION_SEC = 30;
 const POINTS_PER_CORRECT = 10;
@@ -58,6 +76,9 @@ export function BlitzClient() {
   const [inputLocked, setInputLocked] = useState(false);
   /** Ids des mots déjà tirés depuis l’ouverture de la page (rejouer les exclut). */
   const [posedWordIds, setPosedWordIds] = useState<string[]>([]);
+  const [soundsEnabled, setSoundsEnabled] = useState(true);
+  const [musicEnabled, setMusicEnabled] = useState(false);
+  const [audioPrefsLoaded, setAudioPrefsLoaded] = useState(false);
 
   const phaseRef = useRef(phase);
   const inputLockedRef = useRef(false);
@@ -89,6 +110,9 @@ export function BlitzClient() {
   const endGame = useCallback(() => {
     clearTimer();
     clearFeedbackTimeout();
+    const audio = getBlitzAudio();
+    audio.stopMusicWithFade(0.55);
+    audio.playGameEnd();
     phaseRef.current = "ended";
     setInputLocked(false);
     inputLockedRef.current = false;
@@ -148,6 +172,46 @@ export function BlitzClient() {
     };
   }, [loadInitial, clearTimer, clearFeedbackTimeout]);
 
+  useEffect(() => {
+    const audio = getBlitzAudio();
+    setSoundsEnabled(readBlitzSoundsEnabled());
+    setMusicEnabled(readBlitzMusicEnabled());
+    setAudioPrefsLoaded(true);
+    return () => {
+      audio.stopMusicWithFade(0.1);
+      audio.dispose();
+    };
+  }, []);
+
+  useEffect(() => {
+    if (!audioPrefsLoaded) return;
+    const audio = getBlitzAudio();
+    audio.setSoundsEnabled(soundsEnabled);
+    audio.setMusicEnabled(musicEnabled);
+  }, [audioPrefsLoaded, soundsEnabled, musicEnabled]);
+
+  useEffect(() => {
+    const onVisibility = () => {
+      const audio = getBlitzAudio();
+      if (document.visibilityState === "hidden") {
+        audio.pauseMusicForVisibility();
+      } else {
+        audio.resumeMusicFromVisibility();
+      }
+    };
+    document.addEventListener("visibilitychange", onVisibility);
+    return () => document.removeEventListener("visibilitychange", onVisibility);
+  }, []);
+
+  useEffect(() => {
+    if (phase !== "playing") return;
+    const audio = getBlitzAudio();
+    audio.setGameTimeLeft(timeLeft);
+    if (timeLeft <= 5 && timeLeft > 0) {
+      audio.playTick();
+    }
+  }, [phase, timeLeft]);
+
   const resetSessionStats = useCallback(() => {
     setQuestionIndex(0);
     setTimeLeft(BLITZ_DURATION_SEC);
@@ -163,6 +227,11 @@ export function BlitzClient() {
   }, []);
 
   const startGame = useCallback(() => {
+    void getBlitzAudio()
+      .ensureRunning()
+      .then(() => {
+        getBlitzAudio().startMusic();
+      });
     resetSessionStats();
     phaseRef.current = "playing";
     setPhase("playing");
@@ -203,9 +272,16 @@ export function BlitzClient() {
       clearFeedbackTimeout();
 
       if (isCorrect) {
+        const audio = getBlitzAudio();
         setStreak((prevStreak) => {
           const nextStreak = prevStreak + 1;
           const mult = comboMultiplier(nextStreak);
+          const multLevel = Math.min(4, Math.max(1, mult)) as 1 | 2 | 3 | 4;
+          audio.playCorrect(multLevel);
+          const milestone = blitzComboMilestoneForStreak(nextStreak);
+          if (milestone !== null) {
+            audio.playComboMilestone(milestone);
+          }
           setCurrentMultiplier(mult);
           setMaxMultiplier((m) => Math.max(m, mult));
           setScore((s) => s + POINTS_PER_CORRECT * mult);
@@ -221,6 +297,7 @@ export function BlitzClient() {
           }
         }, CORRECT_FEEDBACK_MS);
       } else {
+        getBlitzAudio().playWrong();
         setStreak(0);
         setCurrentMultiplier(1);
         setWrongCount((w) => w + 1);
@@ -267,6 +344,31 @@ export function BlitzClient() {
 
   const primaryButtonClass =
     "inline-flex w-full max-w-xs min-h-14 items-center justify-center gap-2 rounded-full bg-ink px-8 text-base font-medium text-surface transition-colors hover:bg-ink-hover";
+
+  const audioToggleClass =
+    "inline-flex h-11 w-11 min-h-11 min-w-11 shrink-0 items-center justify-center rounded-full border-[1.5px] border-ink bg-surface text-ink transition-colors hover:bg-page";
+
+  const toggleSounds = useCallback(() => {
+    setSoundsEnabled((prev) => {
+      const next = !prev;
+      writeBlitzSoundsEnabled(next);
+      return next;
+    });
+  }, []);
+
+  const toggleMusic = useCallback(() => {
+    setMusicEnabled((prev) => {
+      const next = !prev;
+      writeBlitzMusicEnabled(next);
+      const audio = getBlitzAudio();
+      if (next && phaseRef.current === "playing") {
+        void audio.ensureRunning().then(() => {
+          audio.startMusic();
+        });
+      }
+      return next;
+    });
+  }, []);
 
   if (phase === "loading") {
     return (
@@ -397,6 +499,38 @@ export function BlitzClient() {
   return (
     <div className={`${shellClass} gap-4`}>
       <BackLink href="/app">Retour</BackLink>
+
+      <div className="flex justify-end gap-2">
+        <button
+          type="button"
+          onClick={toggleSounds}
+          className={audioToggleClass}
+          aria-label={soundsEnabled ? "Désactiver les sons" : "Activer les sons"}
+          aria-pressed={soundsEnabled}
+        >
+          {soundsEnabled ? (
+            <Volume2 className="h-5 w-5" strokeWidth={1.8} aria-hidden />
+          ) : (
+            <VolumeX className="h-5 w-5" strokeWidth={1.8} aria-hidden />
+          )}
+        </button>
+        <button
+          type="button"
+          onClick={toggleMusic}
+          className={audioToggleClass}
+          aria-label={musicEnabled ? "Désactiver la musique" : "Activer la musique"}
+          aria-pressed={musicEnabled}
+        >
+          <span className="relative inline-flex h-5 w-5 items-center justify-center" aria-hidden>
+            <Music className="h-5 w-5" strokeWidth={1.8} />
+            {!musicEnabled ? (
+              <span className="pointer-events-none absolute inset-0 flex items-center justify-center">
+                <span className="h-[1.5px] w-[140%] rotate-45 rounded-full bg-ink" />
+              </span>
+            ) : null}
+          </span>
+        </button>
+      </div>
 
       <div className="rounded-[20px] border border-line bg-surface px-4 py-4">
         <div className="mb-2 flex items-center justify-between gap-3">
