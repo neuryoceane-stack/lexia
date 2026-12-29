@@ -116,12 +116,12 @@ export function SalleAttente({ classId, members, className = "" }: Props) {
                 key={m.id}
                 className="flex flex-wrap items-center justify-between gap-2 rounded-lg border border-line bg-surface px-3 py-2"
               >
-                <div>
+                <div className="min-w-0 max-w-full">
                   <span className="font-medium text-vocab-gray">
                     {m.name}
                   </span>
                   {m.email && (
-                    <span className="ml-2 text-sm text-muted">
+                    <span className="block break-all text-sm text-muted">
                       {m.email}
                     </span>
                   )}
@@ -159,14 +159,14 @@ export function SalleAttente({ classId, members, className = "" }: Props) {
             {accepted.map((m) => (
               <li
                 key={m.id}
-                className="flex items-center justify-between gap-3 rounded-lg border border-line px-3 py-2"
+                className="flex flex-col items-start gap-2 rounded-lg border border-line px-3 py-2 sm:flex-row sm:items-center sm:justify-between sm:gap-3"
               >
-                <div className="min-w-0 flex-1">
+                <div className="min-w-0 max-w-full sm:flex-1">
                   <span className="font-medium text-vocab-gray">
                     {m.name}
                   </span>
                   {m.email && (
-                    <span className="ml-2 text-sm text-muted">
+                    <span className="block break-all text-sm text-muted">
                       {m.email}
                     </span>
                   )}
@@ -175,7 +175,7 @@ export function SalleAttente({ classId, members, className = "" }: Props) {
                   type="button"
                   onClick={() => handleStatus(m.userId!, "rejected")}
                   disabled={loading === m.userId}
-                  className="btn-relief rounded-lg px-2.5 py-1.5 text-xs font-medium text-false-text hover:bg-false-bg disabled:opacity-50"
+                  className="inline-flex min-h-11 shrink-0 items-center rounded-full border-[1.5px] border-line bg-surface px-4 text-sm font-medium text-false-text hover:bg-false-bg disabled:opacity-50"
                 >
                   {loading === m.userId ? "…" : "Supprimer de la classe"}
                 </button>

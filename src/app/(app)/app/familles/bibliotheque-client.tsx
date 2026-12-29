@@ -133,6 +133,7 @@ export function BibliothequeClient() {
   }, [renameModalList]);
   /** Classes avec listes visibles (élève), pour la section « Mes classes ». */
   const [classesWithLists, setClassesWithLists] = useState<ClassWithLists[]>([]);
+  const [classesLoaded, setClassesLoaded] = useState(false);
   /** Classe dépliée pour afficher ses listes (id ou null). */
   const [expandedClassId, setExpandedClassId] = useState<string | null>(null);
 
@@ -196,7 +197,8 @@ export function BibliothequeClient() {
       })
       .catch(() => {
         setClassesWithLists([]);
-      });
+      })
+      .finally(() => setClassesLoaded(true));
   }, []);
 
   /** Appliquer le filtre langue depuis l'URL (?lang=eng) au chargement (ex. après création d'une liste). */
@@ -383,8 +385,12 @@ export function BibliothequeClient() {
 
   const [statusFilter, setStatusFilter] = useState<"all" | "urgent" | "mastered">("all");
 
-  const showOnboardingBubble = prefsLoaded && preferredLanguages.length === 0;
-  const showDashboard = (lists.length > 0 || prefsLoaded) && !showOnboardingBubble;
+  /** L'élève qui a déjà des listes de classe les voit sans choisir de langue d'abord. */
+  const needsLanguage = prefsLoaded && preferredLanguages.length === 0;
+  const hasClassLists = acceptedClassesOnly.some((c) => c.lists.length > 0);
+  const showOnboardingBubble = needsLanguage && classesLoaded && !hasClassLists;
+  const showDashboard =
+    (lists.length > 0 || prefsLoaded) && (!needsLanguage || hasClassLists);
 
   const totalLists = lists.length;
   const totalWords = lists.reduce((s, l) => s + l.wordCount, 0);
@@ -467,7 +473,7 @@ export function BibliothequeClient() {
 
   return (
     <div className="mx-auto max-w-[1100px] space-y-6">
-      {!prefsLoaded && lists.length === 0 && (
+      {(!prefsLoaded || (needsLanguage && !classesLoaded)) && lists.length === 0 && (
         <p className="text-sm text-[var(--foreground-muted)]">Chargement…</p>
       )}
 

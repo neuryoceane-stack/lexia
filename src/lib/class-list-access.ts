@@ -6,9 +6,11 @@ import { classLists, classMembers, lists, wordFamilies, words } from "@/lib/db/s
  * Listes visibles d'une classe dont l'élève est membre accepté.
  * Ne sélectionne pas visible_from ni due_date : ces colonnes ne sont pas sur Turso.
  */
-export async function visibleClassListIdsForStudent(userId: string): Promise<string[]> {
+export async function visibleClassListsForStudent(
+  userId: string
+): Promise<Array<{ listId: string; addedAt: Date }>> {
   const rows = await db
-    .select({ listId: classLists.listId })
+    .select({ listId: classLists.listId, addedAt: classLists.addedAt })
     .from(classLists)
     .innerJoin(
       classMembers,
@@ -20,7 +22,17 @@ export async function visibleClassListIdsForStudent(userId: string): Promise<str
     )
     .where(eq(classLists.isVisible, true));
 
-  return [...new Set(rows.map((row) => row.listId))];
+  /** Une liste partagée dans deux classes n'apparaît qu'une fois, à sa date la plus récente. */
+  const byList = new Map<string, Date>();
+  for (const row of rows) {
+    const known = byList.get(row.listId);
+    if (!known || row.addedAt > known) byList.set(row.listId, row.addedAt);
+  }
+  return [...byList].map(([listId, addedAt]) => ({ listId, addedAt }));
+}
+
+export async function visibleClassListIdsForStudent(userId: string): Promise<string[]> {
+  return (await visibleClassListsForStudent(userId)).map((row) => row.listId);
 }
 
 /** Mot de sa bibliothèque, ou mot d'une liste de classe visible. */

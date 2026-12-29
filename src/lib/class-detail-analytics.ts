@@ -1,6 +1,7 @@
 import { db } from "@/lib/db";
 import { revisions, revisionSessions, words } from "@/lib/db/schema";
 import { and, inArray } from "drizzle-orm";
+import { classProgressPct } from "@/lib/class-progress";
 
 const WEEK_MS = 7 * 24 * 60 * 60 * 1000;
 
@@ -33,12 +34,6 @@ export type StudentProgressAnalytics = {
   wordsMastered: number;
   lastActivityAt: Date | null;
 };
-
-function pctSuccess(rows: { success: boolean }[]): number {
-  if (rows.length === 0) return 0;
-  const ok = rows.filter((r) => r.success).length;
-  return Math.round((100 * ok) / rows.length);
-}
 
 /**
  * Agrège maîtrise / activité par liste et par élève (révisions sur les mots des listes assignées).
@@ -132,7 +127,11 @@ export async function getClassDetailAnalytics(
       )
     );
 
-  const globalMasteryPct = pctSuccess(revRows);
+  const globalMasteryPct = classProgressPct(
+    revRows,
+    acceptedUserIds,
+    allWordIds
+  );
 
   const listProgress: ListProgressAnalytics[] = assignments.map((a) => {
     const wids = new Set(wordsByList.get(a.listId) ?? []);
@@ -147,7 +146,7 @@ export async function getClassDetailAnalytics(
       listId: a.listId,
       name: a.name,
       familyName: a.familyName,
-      masteryPct: pctSuccess(subset),
+      masteryPct: classProgressPct(subset, acceptedUserIds, wids),
       studentsRevisedCount: users.size,
       wordCount: wids.size,
       lastActivityAt: last,
@@ -166,7 +165,7 @@ export async function getClassDetailAnalytics(
     }
     byUserId[uid] = {
       userId: uid,
-      masteryPct: pctSuccess(subset),
+      masteryPct: classProgressPct(subset, [uid], allWordIds),
       wordsMastered: successWords.size,
       lastActivityAt: last,
     };

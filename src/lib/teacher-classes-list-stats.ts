@@ -7,6 +7,7 @@ import {
   words,
 } from "@/lib/db/schema";
 import { and, count, desc, eq, inArray } from "drizzle-orm";
+import { classProgressPct } from "@/lib/class-progress";
 
 export type TeacherClassListRow = {
   id: string;
@@ -16,7 +17,7 @@ export type TeacherClassListRow = {
   schoolLevel: string | null;
   studentCount: number;
   listCount: number;
-  /** Pourcentage de révisions réussies (mots des listes assignées, élèves acceptés). 0 si aucune révision. */
+  /** Mots réussis au moins une fois / tous les mots des listes visibles, pour tous les élèves acceptés. */
   masteryPct: number;
 };
 
@@ -99,7 +100,9 @@ export async function getTeacherClassesListStats(
       listId: classLists.listId,
     })
     .from(classLists)
-    .where(inArray(classLists.classId, classIds));
+    .where(
+      and(inArray(classLists.classId, classIds), eq(classLists.isVisible, true))
+    );
 
   const listIdsByClass = new Map<string, string[]>();
   for (const row of listsByClass) {
@@ -124,8 +127,16 @@ export async function getTeacherClassesListStats(
         masteryByClass.set(c.id, 0);
         return;
       }
+      const wordRows = await db
+        .select({ id: words.id })
+        .from(words)
+        .where(inArray(words.listId, listIds));
       const revRows = await db
-        .select({ success: revisions.success })
+        .select({
+          userId: revisions.userId,
+          wordId: revisions.wordId,
+          success: revisions.success,
+        })
         .from(revisions)
         .innerJoin(words, eq(words.id, revisions.wordId))
         .where(
@@ -134,12 +145,10 @@ export async function getTeacherClassesListStats(
             inArray(words.listId, listIds)
           )
         );
-      if (revRows.length === 0) {
-        masteryByClass.set(c.id, 0);
-        return;
-      }
-      const ok = revRows.filter((r) => r.success).length;
-      masteryByClass.set(c.id, Math.round((100 * ok) / revRows.length));
+      masteryByClass.set(
+        c.id,
+        classProgressPct(revRows, userIds, wordRows.map((w) => w.id))
+      );
     })
   );
 
