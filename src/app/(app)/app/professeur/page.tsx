@@ -24,12 +24,12 @@ export default async function ProfesseurAccueilPage() {
   const prenom = stats.firstName ?? "";
   const deltaSigned =
     stats.topClassBanner && stats.topClassBanner.hasRevisionData
-      ? `${stats.topClassBanner.masteryDeltaPct >= 0 ? "+" : ""}${stats.topClassBanner.masteryDeltaPct}%`
+      ? `${stats.topClassBanner.masteryDeltaPct >= 0 ? "+" : ""}${stats.topClassBanner.masteryDeltaPct} pt${Math.abs(stats.topClassBanner.masteryDeltaPct) > 1 ? "s" : ""}`
       : null;
 
   return (
     <div
-      className="min-h-full w-full -mx-4 -my-8 px-4 py-8 sm:-mx-6 sm:-my-10 sm:px-6 sm:py-10"
+      className="min-h-full -mx-4 -my-8 px-4 py-8 sm:-mx-6 sm:-my-10 sm:px-6 sm:py-10"
     >
       <div className="mx-auto max-w-[1100px]">
         {/* Titre */}
@@ -254,10 +254,10 @@ export default async function ProfesseurAccueilPage() {
                 {stats.topClassBanner.hasRevisionData ? (
                   <>
                     Moyenne de maîtrise : {stats.topClassBanner.masteryPct}% ·{" "}
-                    {deltaSigned} vs semaine dernière
+                    {deltaSigned} en 7 jours
                   </>
                 ) : (
-                  <>Pas encore assez de révisions cette semaine pour la moyenne.</>
+                  <>Vos élèves n&apos;ont pas encore révisé vos listes.</>
                 )}
               </p>
             </div>

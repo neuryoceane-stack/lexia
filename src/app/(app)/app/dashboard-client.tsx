@@ -223,10 +223,10 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
 
   const streakMessage =
     s === 0
-      ? "Jour 1 — votre série commence maintenant."
+      ? "Jour 1 — ta série commence maintenant."
       : s < 7
-        ? "Vous progressez — continuez comme ça."
-        : "Vous êtes dans le rythme — ne lâchez pas.";
+        ? "Tu progresses — continue comme ça."
+        : "Tu es dans le rythme — ne lâche pas.";
 
   const greetingName = firstName && firstName.length > 0 ? firstName : null;
 
@@ -243,7 +243,7 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
         >
           {greetingName ? `Salut ${greetingName}, ` : "Salut, "}
           <br className="md:hidden" />
-          {"vos "}
+          {"tes "}
           <span className="marker">mots du jour</span>
         </h1>
         {profileError && (
@@ -397,7 +397,7 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
       <section className="flex flex-col gap-4">
         <div className="flex items-end justify-between gap-4">
           <div>
-            <h2 style={{ ...headingStyle, fontSize: 24, lineHeight: 1.1 }}>Vos listes</h2>
+            <h2 style={{ ...headingStyle, fontSize: 24, lineHeight: 1.1 }}>Tes listes</h2>
             <HandUnderline />
           </div>
           <Link
@@ -420,7 +420,7 @@ export function DashboardClient({ initial }: { initial?: HomeDashboardInitial })
               className="inline-flex min-h-11 items-center rounded-full bg-ink px-5 text-surface no-underline transition-colors hover:bg-ink-hover"
               style={{ fontWeight: 500, fontSize: 15 }}
             >
-              Créez votre première liste
+              Crée ta première liste
             </Link>
             <p style={{ fontSize: 14, color: "var(--muted)" }}>
               Importe un texte ou crée une liste pour commencer.

@@ -220,7 +220,7 @@ export function OngletsClasse({
                     }}
                   >
                     {lp.studentsRevisedCount} élève
-                    {lp.studentsRevisedCount !== 1 ? "s" : ""} ont révisé ·{" "}
+                    {lp.studentsRevisedCount !== 1 ? "s ont" : " a"} révisé ·{" "}
                     {lp.wordCount} mot{lp.wordCount !== 1 ? "s" : ""} · dernière
                     activité {formatDerniereActivite(lp.lastActivityAt)}
                   </p>

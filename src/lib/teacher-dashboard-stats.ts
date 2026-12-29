@@ -8,8 +8,10 @@ import {
   users,
   userProfiles,
   wordFamilies,
+  words,
 } from "@/lib/db/schema";
 import { and, eq, gte, inArray } from "drizzle-orm";
+import { classProgressPct } from "@/lib/class-progress";
 
 export type TeacherDashboardStats = {
   firstName: string | null;
@@ -115,8 +117,6 @@ export async function getTeacherDashboardStats(
   const now = new Date();
   const weekStart = new Date(now);
   weekStart.setDate(weekStart.getDate() - 7);
-  const prevWeekStart = new Date(weekStart);
-  prevWeekStart.setDate(prevWeekStart.getDate() - 7);
 
   let activeStudentsThisWeek = 0;
   if (studentUserIds.length > 0) {
@@ -138,42 +138,22 @@ export async function getTeacherDashboardStats(
     .where(inArray(classLists.classId, classIds));
   const assignedListsCount = new Set(assignedRows.map((r) => r.listId)).size;
 
-  /** Révisions des 14 derniers jours pour élèves des classes du prof. */
-  let recentRevisions: { userId: string; success: boolean; createdAt: Date }[] =
+  /** Révisions des 7 derniers jours : désignent la classe la plus active. */
+  let recentRevisions: { userId: string; createdAt: Date }[] =
     [];
   if (studentUserIds.length > 0) {
     recentRevisions = await db
       .select({
         userId: revisions.userId,
-        success: revisions.success,
         createdAt: revisions.createdAt,
       })
       .from(revisions)
       .where(
         and(
-          gte(revisions.createdAt, prevWeekStart),
+          gte(revisions.createdAt, weekStart),
           inArray(revisions.userId, studentUserIds)
         )
       );
-  }
-
-  function masteryInRange(
-    classId: string,
-    from: Date,
-    to: Date
-  ): { pct: number; n: number } {
-    const studs = classToStudents.get(classId);
-    if (!studs || studs.size === 0) return { pct: 0, n: 0 };
-    let total = 0;
-    let ok = 0;
-    for (const r of recentRevisions) {
-      if (!studs.has(r.userId)) continue;
-      if (r.createdAt < from || r.createdAt >= to) continue;
-      total += 1;
-      if (r.success) ok += 1;
-    }
-    if (total === 0) return { pct: 0, n: 0 };
-    return { pct: Math.round((100 * ok) / total), n: total };
   }
 
   let bestClassId: string | null = null;
@@ -200,9 +180,37 @@ export async function getTeacherDashboardStats(
 
   const top = teacherClasses.find((c) => c.id === bestClassId) ?? teacherClasses[0];
 
-  const thisWeek = masteryInRange(top.id, weekStart, now);
-  const prevWeek = masteryInRange(top.id, prevWeekStart, weekStart);
-  const masteryDeltaPct = thisWeek.pct - prevWeek.pct;
+  /** Progression sur les listes visibles de la classe, aujourd'hui et il y a 7 jours. */
+  const topStudentIds = [...(classToStudents.get(top.id) ?? [])];
+  const topWords = await db
+    .select({ id: words.id })
+    .from(words)
+    .innerJoin(classLists, eq(classLists.listId, words.listId))
+    .where(and(eq(classLists.classId, top.id), eq(classLists.isVisible, true)));
+  const topWordIds = topWords.map((w) => w.id);
+  const topRevisions =
+    topStudentIds.length > 0 && topWordIds.length > 0
+      ? await db
+          .select({
+            userId: revisions.userId,
+            wordId: revisions.wordId,
+            success: revisions.success,
+            createdAt: revisions.createdAt,
+          })
+          .from(revisions)
+          .where(
+            and(
+              inArray(revisions.userId, topStudentIds),
+              inArray(revisions.wordId, topWordIds)
+            )
+          )
+      : [];
+  const masteryPct = classProgressPct(topRevisions, topStudentIds, topWordIds);
+  const previousPct = classProgressPct(
+    topRevisions.filter((r) => r.createdAt < weekStart),
+    topStudentIds,
+    topWordIds
+  );
 
   const [anyMember] = await db
     .select({ id: classMembers.id })
@@ -221,9 +229,9 @@ export async function getTeacherDashboardStats(
     topClassBanner: {
       classId: top.id,
       title: top.title,
-      masteryPct: thisWeek.pct,
-      masteryDeltaPct,
-      hasRevisionData: thisWeek.n > 0,
+      masteryPct,
+      masteryDeltaPct: masteryPct - previousPct,
+      hasRevisionData: topRevisions.length > 0,
     },
     startGuide: guideDone
       ? null

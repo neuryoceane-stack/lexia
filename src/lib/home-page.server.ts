@@ -40,7 +40,7 @@ export async function loadHomeDashboard(
       .from(userProfiles)
       .where(eq(userProfiles.userId, userId))
       .limit(1),
-    loadBibliothequeForUser(user, { sort: "created" }),
+    loadBibliothequeForUser(user, { sort: "created", includeClassLists: true }),
   ]);
 
   const firstName =

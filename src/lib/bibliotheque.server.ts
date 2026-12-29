@@ -9,6 +9,7 @@ import {
   revisions,
 } from "@/lib/db/schema";
 import { eq, and, desc, sql, or, like, inArray } from "drizzle-orm";
+import { visibleClassListsForStudent } from "@/lib/class-list-access";
 import { classifyWordSm2Status } from "@/lib/list-word-sm2";
 import {
   getActivePersonalWordIds,
@@ -33,6 +34,8 @@ export type BibliothequeQuery = {
   lang?: string;
   search?: string;
   sort?: "alpha" | "created" | "updated";
+  /** Ajoute les listes visibles de ses classes, datées de leur partage. */
+  includeClassLists?: boolean;
 };
 
 function languageMatches(
@@ -49,7 +52,7 @@ function languageMatches(
   return f === L;
 }
 
-/** Listes personnelles de l'élève avec stats (même logique que GET /api/bibliotheque). */
+/** Listes de l'élève avec stats (même logique que GET /api/bibliotheque). */
 export async function loadBibliothequeForUser(
   user: Pick<User, "id" | "role">,
   query: BibliothequeQuery = {}
@@ -59,7 +62,13 @@ export async function loadBibliothequeForUser(
   const search = query.search?.trim() || undefined;
   const sort = query.sort ?? "alpha";
 
-  const userListsOwned = await db
+  const classListDates = new Map(
+    query.includeClassLists
+      ? (await visibleClassListsForStudent(userId)).map((row) => [row.listId, row.addedAt])
+      : []
+  );
+
+  const readableLists = await db
     .select({
       id: lists.id,
       familyId: lists.familyId,
@@ -68,12 +77,24 @@ export async function loadBibliothequeForUser(
       source: lists.source,
       createdAt: lists.createdAt,
       familyName: wordFamilies.name,
+      ownerUserId: wordFamilies.userId,
     })
     .from(lists)
     .innerJoin(wordFamilies, eq(lists.familyId, wordFamilies.id))
-    .where(eq(wordFamilies.userId, userId));
+    .where(
+      classListDates.size > 0
+        ? or(
+            eq(wordFamilies.userId, userId),
+            inArray(lists.id, [...classListDates.keys()])
+          )
+        : eq(wordFamilies.userId, userId)
+    );
 
-  const allLists = userListsOwned;
+  const allLists = readableLists.map((l) => ({
+    ...l,
+    createdAt:
+      l.ownerUserId === userId ? l.createdAt : classListDates.get(l.id) ?? l.createdAt,
+  }));
   let filtered = allLists;
 
   if (lang) {
@@ -213,6 +234,7 @@ export async function loadBibliothequeForUser(
     for (const wid of wids) {
       if (
         activePersonalIds &&
+        l.ownerUserId === userId &&
         listSource !== "shop" &&
         !activePersonalIds.has(wid)
       ) {

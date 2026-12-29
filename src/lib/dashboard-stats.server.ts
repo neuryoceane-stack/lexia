@@ -3,11 +3,12 @@ import "server-only";
 import type { User } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { wordFamilies, lists, words, revisions } from "@/lib/db/schema";
-import { eq, desc } from "drizzle-orm";
+import { eq, desc, inArray, or } from "drizzle-orm";
 import {
   getActivePersonalWordIds,
   getStudentEntitlement,
 } from "@/lib/student-entitlement";
+import { visibleClassListIdsForStudent } from "@/lib/class-list-access";
 import { countsTowardFreemiumPersonalWords } from "@/lib/shop-price";
 
 export type DashboardStatsSnapshot = {
@@ -19,7 +20,7 @@ export type DashboardStatsSnapshot = {
 
 async function revisableWordIdsForStats(
   user: Pick<User, "id" | "role">,
-  userWords: Array<{ id: string; source: string }>
+  userWords: Array<{ id: string; source: string; ownerUserId: string }>
 ): Promise<Set<string>> {
   const entitlement = await getStudentEntitlement(user);
   if (!entitlement.freemiumActive || entitlement.unlimited) {
@@ -28,7 +29,11 @@ async function revisableWordIdsForStats(
   const activeIds = new Set(await getActivePersonalWordIds(user.id));
   const allowed = new Set<string>();
   for (const w of userWords) {
-    if (!countsTowardFreemiumPersonalWords(w.source) || activeIds.has(w.id)) {
+    if (
+      w.ownerUserId !== user.id ||
+      !countsTowardFreemiumPersonalWords(w.source) ||
+      activeIds.has(w.id)
+    ) {
       allowed.add(w.id);
     }
   }
@@ -41,18 +46,29 @@ export async function computeDashboardStats(
   const userId = user.id;
   const now = new Date();
 
+  /** Mêmes listes que la révision : les siennes et celles de ses classes. */
+  const classListIds = await visibleClassListIdsForStudent(userId);
+  const readableLists =
+    classListIds.length > 0
+      ? or(eq(wordFamilies.userId, userId), inArray(lists.id, classListIds))
+      : eq(wordFamilies.userId, userId);
+
   const [userLists, userWords, allRevisions] = await Promise.all([
     db
       .select({ id: lists.id })
       .from(lists)
       .innerJoin(wordFamilies, eq(lists.familyId, wordFamilies.id))
-      .where(eq(wordFamilies.userId, userId)),
+      .where(readableLists),
     db
-      .select({ id: words.id, source: lists.source })
+      .select({
+        id: words.id,
+        source: lists.source,
+        ownerUserId: wordFamilies.userId,
+      })
       .from(words)
       .innerJoin(lists, eq(words.listId, lists.id))
       .innerJoin(wordFamilies, eq(lists.familyId, wordFamilies.id))
-      .where(eq(wordFamilies.userId, userId)),
+      .where(readableLists),
     db
       .select({
         wordId: revisions.wordId,
